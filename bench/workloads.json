@@ -86,5 +86,35 @@
         "test"
       ]
     ]
+  },
+  "project-domain-unit": {
+    "category": "unit",
+    "timeoutSeconds": 60,
+    "setup": [],
+    "test": [
+      [
+        "node",
+        "--test",
+        "bench/setup-heavy/projects.unit.mjs"
+      ]
+    ]
+  },
+  "project-api-integration": {
+    "category": "integration",
+    "timeoutSeconds": 300,
+    "setup": [
+      [
+        "python3",
+        "bench/setup-heavy/fixture.py",
+        "setup-api"
+      ]
+    ],
+    "test": [
+      [
+        "python3",
+        "bench/setup-heavy/fixture.py",
+        "test-api"
+      ]
+    ]
   }
 }

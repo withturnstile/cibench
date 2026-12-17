@@ -34,7 +34,8 @@ def main():
     args = parser.parse_args()
     workload = specs[args.workload]
     env = {**os.environ, "CIBENCH_MODE": args.mode}
-    fixture = tempfile.TemporaryDirectory(prefix="cibench-") if args.workload == "setup-heavy-playwright" else None
+    fixture_workloads = {"setup-heavy-playwright", "project-api-integration"}
+    fixture = tempfile.TemporaryDirectory(prefix="cibench-") if args.workload in fixture_workloads else None
     if fixture:
         env["CIBENCH_FIXTURE_STATE"] = fixture.name
 
