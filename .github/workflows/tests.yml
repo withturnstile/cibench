@@ -17,7 +17,9 @@ defaults:
 
 jobs:
   unit:
-    runs-on: ubuntu-24.04
+    needs: [turnstile]
+    if: ${{ !cancelled() && !contains(fromJSON(needs.turnstile.outputs.skip || '[]'), 'unit') }}
+    runs-on: ${{ fromJSON(needs.turnstile.outputs.runner || '{}')['unit'] || 'ubuntu-24.04' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -30,7 +32,9 @@ jobs:
       - run: npm run test:unit
 
   integration:
-    runs-on: ubuntu-24.04
+    needs: [turnstile]
+    if: ${{ !cancelled() && !contains(fromJSON(needs.turnstile.outputs.skip || '[]'), 'integration') }}
+    runs-on: ${{ fromJSON(needs.turnstile.outputs.runner || '{}')['integration'] || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -45,7 +49,9 @@ jobs:
       - run: npm run test:api
 
   e2e:
-    runs-on: ubuntu-24.04
+    needs: [turnstile]
+    if: ${{ !cancelled() && !contains(fromJSON(needs.turnstile.outputs.skip || '[]'), 'e2e') }}
+    runs-on: ${{ fromJSON(needs.turnstile.outputs.runner || '{}')['e2e'] || 'ubuntu-24.04' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -59,3 +65,15 @@ jobs:
       - run: npm run build
       - run: npm run seed
       - run: npm run test:e2e
+  turnstile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    if: github.event_name == 'pull_request'
+    permissions:
+      id-token: write
+    outputs:
+      skip: ${{ steps.t.outputs.skip }}
+      runner: ${{ steps.t.outputs.runner }}
+    steps:
+      - id: t
+        uses: withturnstile/ci@v1
