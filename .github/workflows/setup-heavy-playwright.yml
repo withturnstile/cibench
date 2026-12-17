@@ -1,8 +1,7 @@
 name: Setup-heavy Playwright benchmark
+# Manual, side-by-side runs on runners chosen by label. Turnstile Sandbox is
+# measured through its standard pull request check on tests.yml instead.
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, reopened, synchronize]
   workflow_dispatch:
     inputs:
       workload:
@@ -17,12 +16,8 @@ on:
         description: Include the Blacksmith 4 vCPU runner
         type: boolean
         default: true
-      turnstile:
-        description: Include Turnstile using a verified runner label (automatic allocation uses a benchmark PR)
-        type: boolean
-        default: false
       depot:
-        description: Include Depot after its runner app is installed
+        description: Include the Depot 4 vCPU runner
         type: boolean
         default: false
 
@@ -31,14 +26,13 @@ permissions:
 
 jobs:
   plan:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/benchmark-playwright')
     runs-on: ubuntu-24.04
     outputs:
       runners: ${{ steps.matrix.outputs.runners }}
     steps:
       - id: matrix
         env:
-          INCLUDE_BLACKSMITH: ${{ github.event_name == 'pull_request' || inputs.blacksmith }}
+          INCLUDE_BLACKSMITH: ${{ inputs.blacksmith }}
           INCLUDE_DEPOT: ${{ inputs.depot }}
           GITHUB_BASELINE_LABEL: ${{ vars.CIBENCH_GITHUB_RUNNER || 'ubuntu-24.04' }}
         run: |
@@ -64,7 +58,7 @@ jobs:
       - name: Run the full test suite
         env:
           PROVIDER: ${{ matrix.runner.id }}
-          WORKLOAD: ${{ inputs.workload || 'setup-heavy-playwright' }}
+          WORKLOAD: ${{ inputs.workload }}
         run: python3 bench/run.py "$WORKLOAD" --runner "$PROVIDER"
       - name: Upload raw phase record
         if: always()
@@ -74,57 +68,9 @@ jobs:
           path: bench-result.json
           if-no-files-found: warn
 
-  turnstile-gate:
-    if: (github.event_name == 'workflow_dispatch' && inputs.turnstile) || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/benchmark-playwright')
-    runs-on: ubuntu-24.04
-    permissions:
-      id-token: write
-    outputs:
-      runner: ${{ steps.label.outputs.runner }}
-    steps:
-      - id: gate
-        if: github.event_name == 'pull_request' && vars.CIBENCH_TURNSTILE_RUNNER == ''
-        uses: withturnstile/ci@9dbdbbd9f9218bfa237fcd5ae09d02b4000db59e
-      - id: label
-        env:
-          CONFIGURED_LABEL: ${{ vars.CIBENCH_TURNSTILE_RUNNER }}
-          RUNNER_MAP: ${{ steps.gate.outputs.runner }}
-        run: |
-          label="$CONFIGURED_LABEL"
-          if [ -z "$label" ]; then
-            label=$(printf '%s' "$RUNNER_MAP" | jq -r '.turnstile // empty')
-          fi
-          if ! [[ "$label" =~ ^[a-zA-Z0-9][a-zA-Z0-9._:-]*$ ]] || [[ "$label" == ubuntu-* ]]; then
-            echo "::error::Turnstile did not supply a sandbox runner label. Check the repository sandbox gate and the action log, or configure a verified CIBENCH_TURNSTILE_RUNNER label."
-            exit 1
-          fi
-          echo "runner=$label" >> "$GITHUB_OUTPUT"
-
-  turnstile:
-    needs: turnstile-gate
-    name: benchmark-turnstile
-    runs-on: ${{ needs.turnstile-gate.outputs.runner }}
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Run the full test suite
-        env:
-          CIBENCH_PREPARED_ROOT: ${{ vars.CIBENCH_TURNSTILE_PREPARED_ROOT }}
-          WORKLOAD: ${{ inputs.workload || 'setup-heavy-playwright' }}
-        run: python3 bench/run.py "$WORKLOAD" --runner turnstile --mode prepared
-      - name: Upload raw phase record
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: raw-turnstile-${{ github.run_attempt }}
-          path: bench-result.json
-          if-no-files-found: warn
-
   collect:
     if: always() && needs.plan.result == 'success'
-    needs: [plan, runner, turnstile]
+    needs: [plan, runner]
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -134,7 +80,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Download raw phase records
-        if: needs.runner.result != 'skipped' || needs.turnstile.result != 'skipped'
+        if: needs.runner.result != 'skipped'
         continue-on-error: true
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -144,7 +90,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          WORKLOAD: ${{ inputs.workload || 'setup-heavy-playwright' }}
+          WORKLOAD: ${{ inputs.workload }}
         run: |
           gh api --paginate \
             "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \

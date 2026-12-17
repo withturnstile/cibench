@@ -42,16 +42,29 @@ The [setup-heavy workflow](.github/workflows/setup-heavy-playwright.yml) install
 | --- | --- |
 | GitHub-hosted | Linux x64 public-repository baseline, `ubuntu-24.04`. |
 | Blacksmith | Managed 4 vCPU Linux x64 runner. Enabled by default for a manually dispatched run. |
-| Turnstile | Opt-in via the existing Turnstile GitHub App and its sandbox runner output. Add this repo to the app’s selected repositories first. |
-| Depot | Opt-in via the 4 vCPU Depot managed runner. Connect the repo through Depot’s [GitHub Actions runner setup](https://depot.dev/docs/github-actions/quickstart) and confirm the runner group can serve this public repo. |
+| Depot | Opt-in via the 4 vCPU Depot managed runner. Connect the repo through Depot’s [GitHub Actions runner setup](https://depot.dev/docs/github-actions/quickstart) and confirm the runner group allows public repositories. |
 
 For a baseline-only run:
 
 ```sh
-gh workflow run setup-heavy-playwright.yml -f blacksmith=false -f turnstile=false -f depot=false
+gh workflow run setup-heavy-playwright.yml -f blacksmith=false -f depot=false
 ```
 
-Download the `playwright-results-*` artifact from the workflow run. The output records the actual runner label and separates the Turnstile dispatch gate from runner queue time. Check whether a prepared snapshot was used before interpreting Turnstile’s setup time. Review raw artifacts before promoting a run into the website dataset.
+Download the `playwright-results-*` artifact from the workflow run. The output records the actual runner label and the GitHub queue time for each job. Review raw artifacts before promoting a run into the website dataset.
+
+## Pull request tests and Turnstile Sandbox
+
+[tests.yml](.github/workflows/tests.yml) runs the fixture's suite the way an ordinary repository does: a unit job, a PostgreSQL integration job, and a Playwright job, on every pull request and on `main`. Run the same commands locally from `bench/setup-heavy`:
+
+```sh
+npm ci
+npm run test:unit
+npm run build && npm run seed
+npm run test:api
+npx playwright install chromium && npm run test:e2e
+```
+
+Turnstile Sandbox is measured through this workflow instead of a runner label. It reads the pull request jobs on `main` and adds a `turnstile` gate job through its standard setup. In shadow mode every job still runs on GitHub, and each pull request gets a Turnstile Sandbox check with the sandbox timing for the same jobs.
 
 ## First measured release
 

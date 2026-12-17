@@ -4,3 +4,6 @@ node_modules/
 bench-result.json
 bench/.pilot.sqlite3*
 .chrome-profile/
+bench/setup-heavy/database/
+bench/setup-heavy/public/app.js
+bench/setup-heavy/test-results/
