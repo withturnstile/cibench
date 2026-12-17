@@ -17,26 +17,6 @@
     {
       "id": "budget",
       "name": "Economy VM"
-    },
-    {
-      "id": "mock-turnstile",
-      "name": "Turnstile",
-      "profile": "Reusable sandbox \u00b7 prepared environment"
-    },
-    {
-      "id": "mock-github",
-      "name": "GitHub-hosted",
-      "profile": "Standard hosted VM \u00b7 4 vCPU target"
-    },
-    {
-      "id": "mock-blacksmith",
-      "name": "Blacksmith",
-      "profile": "Managed CI VM \u00b7 4 vCPU target"
-    },
-    {
-      "id": "mock-depot",
-      "name": "Depot",
-      "profile": "Managed CI VM \u00b7 4 vCPU target"
     }
   ],
   "categories": [
@@ -45,47 +25,8 @@
       "label": "Browser E2E",
       "workloads": [
         {
-          "id": "setup-heavy-playwright",
-          "title": "Playwright \u00b7 setup-heavy web app",
-          "description": "A proposed Chromium suite that covers sign-in, project creation, and search. The app needs a production build and a seeded PostgreSQL database before the first browser test can run.",
-          "scenario": "In this mock scenario, Turnstile restores a prepared sandbox, then starts the app and checks database readiness. The other runners start with fresh workspace state and perform the same dependency, build, migration, and seed steps during setup. All four execute the same browser tests with the same worker count.",
-          "caveat": "All timings are invented. The comparison illustrates how a prepared environment could affect the result. Time and cost to create or refresh that environment are outside these mock totals.",
-          "results": {
-            "comparison": [
-              {
-                "runner": "mock-turnstile",
-                "queue": 6,
-                "setup": 22,
-                "tests": 70,
-                "total": 98
-              },
-              {
-                "runner": "mock-github",
-                "queue": 9,
-                "setup": 174,
-                "tests": 78,
-                "total": 261
-              },
-              {
-                "runner": "mock-blacksmith",
-                "queue": 5,
-                "setup": 127,
-                "tests": 63,
-                "total": 195
-              },
-              {
-                "runner": "mock-depot",
-                "queue": 4,
-                "setup": 110,
-                "tests": 67,
-                "total": 181
-              }
-            ]
-          }
-        },
-        {
           "id": "browser-app",
-          "title": "Playwright \u00b7 web application",
+          "title": "Playwright · web application",
           "description": "Install browser dependencies, launch the web app, and exercise user flows.",
           "results": {
             "fresh": [
@@ -176,7 +117,7 @@
         },
         {
           "id": "browser-suite",
-          "title": "Playwright \u00b7 sharded browser suite",
+          "title": "Playwright · sharded browser suite",
           "description": "Start the application and execute a fixed set of browser tests with multiple workers.",
           "results": {
             "fresh": [
@@ -273,7 +214,7 @@
       "workloads": [
         {
           "id": "pg-api",
-          "title": "pytest \u00b7 API with PostgreSQL",
+          "title": "pytest · API with PostgreSQL",
           "description": "Start Postgres, apply migrations, seed the database, and run API tests.",
           "results": {
             "fresh": [
@@ -364,7 +305,7 @@
         },
         {
           "id": "redis-worker",
-          "title": "pytest \u00b7 Postgres and Redis workers",
+          "title": "pytest · Postgres and Redis workers",
           "description": "Start both services, seed fixtures, and verify background jobs.",
           "results": {
             "fresh": [
@@ -461,7 +402,7 @@
       "workloads": [
         {
           "id": "vitest",
-          "title": "Vitest \u00b7 TypeScript library",
+          "title": "Vitest · TypeScript library",
           "description": "Install dependencies and run a browser-free TypeScript unit suite.",
           "results": {
             "fresh": [
@@ -552,7 +493,7 @@
         },
         {
           "id": "pytest",
-          "title": "pytest \u00b7 Python library",
+          "title": "pytest · Python library",
           "description": "Install locked Python dependencies and run isolated unit tests.",
           "results": {
             "fresh": [
