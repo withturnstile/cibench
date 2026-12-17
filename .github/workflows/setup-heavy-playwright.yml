@@ -1,5 +1,8 @@
 name: Setup-heavy Playwright benchmark
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
   workflow_dispatch:
     inputs:
       blacksmith:
@@ -7,7 +10,7 @@ on:
         type: boolean
         default: true
       turnstile:
-        description: Include Turnstile after the GitHub App has repository access
+        description: Include Turnstile using a verified runner label (automatic allocation uses a benchmark PR)
         type: boolean
         default: false
       depot:
@@ -20,13 +23,14 @@ permissions:
 
 jobs:
   plan:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/benchmark-playwright')
     runs-on: ubuntu-24.04
     outputs:
       runners: ${{ steps.matrix.outputs.runners }}
     steps:
       - id: matrix
         env:
-          INCLUDE_BLACKSMITH: ${{ inputs.blacksmith }}
+          INCLUDE_BLACKSMITH: ${{ github.event_name == 'pull_request' || inputs.blacksmith }}
           INCLUDE_DEPOT: ${{ inputs.depot }}
           GITHUB_BASELINE_LABEL: ${{ vars.CIBENCH_GITHUB_RUNNER || 'ubuntu-24.04' }}
         run: |
@@ -62,7 +66,7 @@ jobs:
           if-no-files-found: warn
 
   turnstile-gate:
-    if: inputs.turnstile
+    if: (github.event_name == 'workflow_dispatch' && inputs.turnstile) || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/benchmark-playwright')
     runs-on: ubuntu-24.04
     permissions:
       id-token: write
@@ -70,7 +74,7 @@ jobs:
       runner: ${{ steps.label.outputs.runner }}
     steps:
       - id: gate
-        if: vars.CIBENCH_TURNSTILE_RUNNER == ''
+        if: github.event_name == 'pull_request' && vars.CIBENCH_TURNSTILE_RUNNER == ''
         uses: withturnstile/ci@9dbdbbd9f9218bfa237fcd5ae09d02b4000db59e
       - id: label
         env:
@@ -88,7 +92,6 @@ jobs:
           echo "runner=$label" >> "$GITHUB_OUTPUT"
 
   turnstile:
-    if: inputs.turnstile
     needs: turnstile-gate
     name: benchmark-turnstile
     runs-on: ${{ needs.turnstile-gate.outputs.runner }}
@@ -110,8 +113,8 @@ jobs:
           if-no-files-found: warn
 
   collect:
-    if: always()
-    needs: [runner, turnstile]
+    if: always() && needs.plan.result == 'success'
+    needs: [plan, runner, turnstile]
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -128,6 +131,7 @@ jobs:
           pattern: raw-*-${{ github.run_attempt }}
           path: raw-results
       - name: Reconcile GitHub job clocks
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
