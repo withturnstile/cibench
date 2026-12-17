@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
+import { projectName, searchPattern } from './projects.mjs';
 
 const database = new PGlite('database');
 await database.query('SELECT 1 FROM projects LIMIT 1');
@@ -19,12 +20,14 @@ const server = createServer(async (req, res) => {
       if (req.method === 'POST') {
         let name = '';
         for await (const chunk of req) name += chunk;
-        await database.query('INSERT INTO projects (name) VALUES ($1)', [name]);
+        const validated = projectName(name);
+        if (validated === null) return res.writeHead(400).end('{}');
+        await database.query('INSERT INTO projects (name) VALUES ($1)', [validated]);
         return res.end('{}');
       }
       const { rows } = await database.query(
         'SELECT name FROM projects WHERE name ILIKE $1 ORDER BY name LIMIT 10',
-        [`%${url.searchParams.get('q') ?? ''}%`],
+        [searchPattern(url.searchParams.get('q') ?? '')],
       );
       return res.end(JSON.stringify(rows));
     }

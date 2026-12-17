@@ -15,10 +15,12 @@ def elapsed(start, end):
     return round(end - start, 3)
 
 
-def collect(jobs, raw_directory):
+def collect(jobs, raw_directory, workload="setup-heavy-playwright"):
     raw_rows = {}
     for artifact in raw_directory.glob("*/bench-result.json"):
         row = json.loads(artifact.read_text())
+        if row.get("workload") != workload:
+            raise ValueError(f"Artifact {artifact} is for a different workload.")
         raw_rows[row["runner"]] = row
 
     rows = []
@@ -40,11 +42,11 @@ def collect(jobs, raw_directory):
         row["runnerLabels"] = job.get("labels", [])
         row["jobConclusion"] = job.get("conclusion")
         rows.append(row)
-    return {"schemaVersion": 1, "workload": "setup-heavy-playwright", "measurements": rows}
+    return {"schemaVersion": 1, "workload": workload, "measurements": rows}
 
 
 if __name__ == "__main__":
-    _, jobs_path, artifacts_dir, output_path = sys.argv
+    _, jobs_path, artifacts_dir, output_path, *options = sys.argv
     jobs = json.loads(Path(jobs_path).read_text())
-    bundle = collect(jobs, Path(artifacts_dir))
+    bundle = collect(jobs, Path(artifacts_dir), *options)
     Path(output_path).write_text(json.dumps(bundle, indent=2) + "\n")

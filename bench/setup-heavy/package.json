@@ -5,7 +5,10 @@
   "scripts": {
     "build": "esbuild client.mjs --bundle --minify --outfile=public/app.js",
     "seed": "node seed.mjs",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:unit": "node --test projects.unit.mjs",
+    "test:api": "node with-server.mjs node --test projects.integration.mjs",
+    "test:e2e": "node with-server.mjs playwright test"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.3.14"

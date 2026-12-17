@@ -36,27 +36,28 @@ def browser_env(fixture):
     return {**os.environ, "PLAYWRIGHT_BROWSERS_PATH": str(fixture / "browsers")}
 
 
-def prepare(fixture):
+def prepare(fixture, browser=True):
     fixture.mkdir(parents=True, exist_ok=True)
     work = fixture / "app"
     shutil.copytree(SOURCE, work, ignore=shutil.ignore_patterns("node_modules", "__pycache__"))
     command(work, "npm", "ci", "--cache", str(fixture / "npm-cache"))
-    command(work, "npm", "exec", "--", "playwright", "install", "--only-shell", "chromium", env=browser_env(fixture))
+    if browser:
+        command(work, "npm", "exec", "--", "playwright", "install", "--only-shell", "chromium", env=browser_env(fixture))
     command(work, "npm", "run", "build")
     command(work, "npm", "run", "seed")
 
 
-def setup():
+def setup(browser=True):
     workspace = state()
     workspace.mkdir(parents=True, exist_ok=True)
     prepared_root = os.getenv("CIBENCH_PREPARED_ROOT")
     prepared = Path(prepared_root).resolve() / revision() if prepared_root else None
     fixture = workspace / "fixture"
-    hit = bool(prepared and (prepared / "ready").is_file())
+    hit = bool(browser and prepared and (prepared / "ready").is_file())
     if hit:
         shutil.copytree(prepared, fixture, symlinks=True)
     else:
-        prepare(fixture)
+        prepare(fixture, browser)
     with (workspace / "server.log").open("w") as log:
         process = subprocess.Popen(
             ["node", "server.mjs"], cwd=fixture / "app", stdout=log, stderr=subprocess.STDOUT,
@@ -85,12 +86,13 @@ def setup():
         raise
 
 
-def test():
+def test(browser=True):
     workspace = state()
     fixture = workspace / "fixture"
     metadata = json.loads((workspace / "fixture.json").read_text())
     env = {**browser_env(fixture), "CIBENCH_BASE_URL": metadata["baseUrl"]}
-    command(fixture / "app", "npm", "test", env=env)
+    cmd = ("npm", "test") if browser else ("node", "--test", "projects.integration.mjs")
+    command(fixture / "app", *cmd, env=env)
 
 
 def prewarm(target):
@@ -115,6 +117,10 @@ if __name__ == "__main__":
         setup()
     elif sys.argv[1:] == ["test"]:
         test()
+    elif sys.argv[1:] == ["setup-api"]:
+        setup(browser=False)
+    elif sys.argv[1:] == ["test-api"]:
+        test(browser=False)
     elif len(sys.argv) == 3 and sys.argv[1] == "prewarm":
         prewarm(sys.argv[2])
     else:
