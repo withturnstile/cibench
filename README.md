@@ -14,7 +14,17 @@ The website is static and has no build step.
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open [the local explorer](http://127.0.0.1:4173/). Published results list named runner configurations and cite the original measurements for each workload. The sample view demonstrates queue, setup, and test timing using invented numbers. Its setup-heavy Playwright scenario illustrates Turnstile, GitHub-hosted, Blacksmith, and Depot side by side. The comparison URL preserves the dataset and filters. Download the selected comparison as CSV or either dataset as JSON.
+Open [the local explorer](http://127.0.0.1:4173/). Measured runs, the default view, show queue, setup and test medians from this repository's own benchmark workflow. Published results list named runner configurations and cite the original measurements for each workload. The sample view demonstrates queue, setup, and test timing using invented numbers. The comparison URL preserves the dataset and filters. Download the selected comparison as CSV or either dataset as JSON.
+
+## Measured runs
+
+`data/measured.json` holds the medians the explorer shows, and `data/measured-raw.json` holds every attempt with its job link. Both are built from runs of the [setup-heavy workflow](.github/workflows/setup-heavy-playwright.yml):
+
+```sh
+python3 bench/publish.py RUN_ID [RUN_ID ...]
+```
+
+The current release is 5 runs per runner for each of the unit, PostgreSQL integration and Playwright workloads on GitHub-hosted, Blacksmith and Depot, run one workflow at a time and rotated between workloads. Turnstile Sandbox is set up on this repository through `tests.yml`; its row stays empty until it runs all three workloads.
 
 ## Published comparisons
 
@@ -80,7 +90,7 @@ Run matched fresh and prepared configurations in interleaved batches across prov
 
 For each measured release, publish a manifest of runner sizes, software versions, provisioned state, date, repeat count, provider credits, and methods. Capture GitHub job timestamps and failed/unavailable jobs outside the work process, then reconcile those records with uploaded attempts. Include job pickup through first-test start in setup, even if some provisioning happened before the harness process ran. Publish the raw attempts alongside comparison outputs. Per-run billed cost should include failures, billing granularity, and stated plan and preparation allocations. Report p95 only with a repeat count that supports it.
 
-Billing collection and measured-data publishing still need to be wired. Paid subscriptions, cloud infrastructure, and provider accounts are managed separately from this repo. Before onboarding, confirm each provider permits public benchmarking and document any supplied credits or special configuration.
+Billing collection still needs to be wired. Paid subscriptions, cloud infrastructure, and provider accounts are managed separately from this repo. Before onboarding, confirm each provider permits public benchmarking and document any supplied credits or special configuration.
 
 ## References and licensing
 

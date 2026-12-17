@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "kind": "measured",
+  "runners": [
+    {
+      "id": "github",
+      "name": "GitHub-hosted",
+      "profile": "Standard hosted VM · 4 vCPU / 16 GB",
+      "label": "ubuntu-24.04"
+    },
+    {
+      "id": "blacksmith",
+      "name": "Blacksmith",
+      "profile": "Managed CI VM · 4 vCPU / 16 GB",
+      "label": "blacksmith-4vcpu-ubuntu-2404"
+    },
+    {
+      "id": "depot",
+      "name": "Depot",
+      "profile": "Managed CI VM · 4 vCPU / 16 GB",
+      "label": "depot-ubuntu-24.04-4"
+    },
+    {
+      "id": "turnstile",
+      "name": "Turnstile",
+      "profile": "Reusable sandbox · prepared environment"
+    }
+  ],
+  "categories": [
+    {
+      "id": "unit",
+      "label": "Unit",
+      "workloads": [
+        {
+          "id": "project-domain-unit",
+          "title": "Node test runner · project rules",
+          "description": "Two Node.js unit tests for project-name validation and search escaping. Setup is checkout and the runner's own Node.js, so this mostly measures how fast a job starts.",
+          "source": {
+            "name": "CI Bench workflow",
+            "url": "https://github.com/withturnstile/cibench/actions/workflows/setup-heavy-playwright.yml",
+            "note": "Measured 2026-12-17 · 5 runs per runner · medians of passing runs"
+          },
+          "scenario": "Each runner ran the same commit through the same harness (bench/run.py) in one workflow run, so the runners started together. Runs were spread over time and rotated between workloads. GitHub-hosted, Blacksmith and Depot start from a fresh VM on every run, with no dependency cache.",
+          "caveat": "5 runs per runner is enough for a median, not for a p95. Queue time has one-second resolution. Turnstile Sandbox is set up on this repository, and its results will be added once it runs all three workloads.",
+          "results": {
+            "fresh": [
+              {
+                "runner": "github",
+                "queue": 3.0,
+                "setup": 3.2,
+                "tests": 0.3,
+                "total": 7.1,
+                "passed": 5,
+                "attempts": 5
+              },
+              {
+                "runner": "blacksmith",
+                "queue": 6.0,
+                "setup": 2.3,
+                "tests": 0.1,
+                "total": 8.4,
+                "passed": 5,
+                "attempts": 5
+              },
+              {
+                "runner": "depot",
+                "queue": 1.0,
+                "setup": 6.2,
+                "tests": 0.1,
+                "total": 7.3,
+                "passed": 5,
+                "attempts": 5
+              },
+              {
+                "runner": "turnstile",
+                "queue": null,
+                "setup": null,
+                "tests": null,
+                "total": null,
+                "passed": null,
+                "attempts": null,
+                "status": "Not measured yet"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "integration",
+      "label": "Integration",
+      "workloads": [
+        {
+          "id": "project-api-integration",
+          "title": "PostgreSQL API · seeded database",
+          "description": "Installs dependencies, builds the app, seeds 50,000 rows into PGlite (PostgreSQL in-process), starts the API, then runs three HTTP tests against it.",
+          "source": {
+            "name": "CI Bench workflow",
+            "url": "https://github.com/withturnstile/cibench/actions/workflows/setup-heavy-playwright.yml",
+            "note": "Measured 2026-12-17 · 5 runs per runner · medians of passing runs"
+          },
+          "scenario": "Each runner ran the same commit through the same harness (bench/run.py) in one workflow run, so the runners started together. Runs were spread over time and rotated between workloads. GitHub-hosted, Blacksmith and Depot start from a fresh VM on every run, with no dependency cache.",
+          "caveat": "5 runs per runner is enough for a median, not for a p95. Queue time has one-second resolution. Turnstile Sandbox is set up on this repository, and its results will be added once it runs all three workloads.",
+          "results": {
+            "fresh": [
+              {
+                "runner": "github",
+                "queue": 3.0,
+                "setup": 7.6,
+                "tests": 0.4,
+                "total": 11.0,
+                "passed": 5,
+                "attempts": 5
+              },
+              {
+                "runner": "blacksmith",
+                "queue": 6.0,
+                "setup": 4.5,
+                "tests": 0.2,
+                "total": 10.8,
+                "passed": 5,
+                "attempts": 5
+              },
+              {
+                "runner": "depot",
+                "queue": 1.0,
+                "setup": 8.0,
+                "tests": 0.3,
+                "total": 9.4,
+                "passed": 5,
+                "attempts": 5
+              },
+              {
+                "runner": "turnstile",
+                "queue": null,
+                "setup": null,
+                "tests": null,
+                "total": null,
+                "passed": null,
+                "attempts": null,
+                "status": "Not measured yet"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "e2e",
+      "label": "Browser E2E",
+      "workloads": [
+        {
+          "id": "setup-heavy-playwright",
+          "title": "Playwright · setup-heavy web app",
+          "description": "Installs dependencies and Chromium, builds the app, seeds 50,000 rows into PGlite, starts the app, then runs two Chromium tests with two workers.",
+          "source": {
+            "name": "CI Bench workflow",
+            "url": "https://github.com/withturnstile/cibench/actions/workflows/setup-heavy-playwright.yml",
+            "note": "Measured 2026-12-17 · 5 runs per runner · medians of passing runs"
+          },
+          "scenario": "Each runner ran the same commit through the same harness (bench/run.py) in one workflow run, so the runners started together. Runs were spread over time and rotated between workloads. GitHub-hosted, Blacksmith and Depot start from a fresh VM on every run, with no dependency cache.",
+          "caveat": "5 runs per runner is enough for a median, not for a p95. Queue time has one-second resolution. Turnstile Sandbox is set up on this repository, and its results will be added once it runs all three workloads.",
+          "results": {
+            "fresh": [
+              {
+                "runner": "github",
+                "queue": 3.0,
+                "setup": 11.5,
+                "tests": 2.7,
+                "total": 16.1,
+                "passed": 5,
+                "attempts": 5
+              },
+              {
+                "runner": "blacksmith",
+                "queue": 6.0,
+                "setup": 6.2,
+                "tests": 1.4,
+                "total": 13.6,
+                "passed": 5,
+                "attempts": 5
+              },
+              {
+                "runner": "depot",
+                "queue": 1.0,
+                "setup": 8.9,
+                "tests": 1.4,
+                "total": 11.9,
+                "passed": 5,
+                "attempts": 5
+              },
+              {
+                "runner": "turnstile",
+                "queue": null,
+                "setup": null,
+                "tests": null,
+                "total": null,
+                "passed": null,
+                "attempts": null,
+                "status": "Not measured yet"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

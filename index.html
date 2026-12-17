@@ -41,7 +41,8 @@
       <div class="section-head">
         <div><p class="eyebrow">BENCHMARK EXPLORER</p><h2 id="bench-title">Compare by test type</h2></div>
         <div id="datasets" class="dataset-switch" aria-label="Result source">
-          <button type="button" data-dataset="published" aria-pressed="true">Published results</button>
+          <button type="button" data-dataset="measured" aria-pressed="true">Measured runs</button>
+          <button type="button" data-dataset="published" aria-pressed="false">Published results</button>
           <button type="button" data-dataset="sample" aria-pressed="false">Sample data</button>
         </div>
       </div>
@@ -60,7 +61,6 @@
         <div class="chart-head">
           <div>
             <h3 id="workload-title"></h3><p id="workload-description"></p>
-            <a id="playwright-mock-link" href="?dataset=sample&amp;category=e2e&amp;workload=setup-heavy-playwright#benchmark" hidden>Preview the four-runner Playwright comparison · Mock timings ↗</a>
           </div>
           <div class="legend" id="legend" aria-label="Chart legend"><span><i class="queue"></i>Queue</span><span><i class="setup"></i>Setup</span><span><i class="tests"></i>Tests</span></div>
         </div>
@@ -72,12 +72,12 @@
         </div>
         <div class="panel-footer"><span id="sample-note"></span><button class="text-button" type="button" id="download">Download this comparison ↓</button></div>
         <div class="scenario" id="scenario" hidden>
-          <div><p class="eyebrow">MOCK SCENARIO</p><h3>What each phase includes</h3></div>
+          <div><p class="eyebrow">HOW THIS WAS MEASURED</p><h3>What each phase includes</h3></div>
           <div>
             <dl>
-              <div><dt>Queue</dt><dd>From job submission until an executor picks it up.</dd></div>
-              <div><dt>Setup</dt><dd>From job pickup until the app, database, and Chromium are ready for the first test. That includes restoring or installing dependencies, building or restoring the app, and preparing test state.</dd></div>
-              <div><dt>Tests</dt><dd>From the first Playwright command until the suite exits, including browser startup and test execution.</dd></div>
+              <div><dt>Queue</dt><dd>From GitHub creating the job until a runner picks it up, from GitHub's job timestamps.</dd></div>
+              <div><dt>Setup</dt><dd>From job pickup until the first test command starts: checkout, then whatever the workload needs before testing, such as installing dependencies and Chromium, building the app, seeding the database and starting the server.</dd></div>
+              <div><dt>Tests</dt><dd>From the first test command until the suite exits.</dd></div>
             </dl>
             <p id="scenario-assumptions"></p>
             <p class="scenario-caveat" id="scenario-caveat"></p>
@@ -97,7 +97,7 @@
     </section>
     <section class="wrap reading data-section" id="data" aria-labelledby="data-title">
       <div><p class="eyebrow">OPEN DATA</p><h2 id="data-title">Inspect the results</h2></div>
-      <div><p class="section-intro">Published results cite third-party measurements for each workload. Sample data demonstrates phase timing with fictional numbers, including the named runner examples.</p><div class="data-links"><a class="secondary data-link" href="./data/published.json" download>Download published results ↓</a><a class="secondary data-link" href="./data/sample.json" download>Download sample data ↓</a></div></div>
+      <div><p class="section-intro">Measured runs come from this repository's benchmark workflow, with every attempt and its job link in the raw file. Published results cite third-party measurements for each workload. Sample data demonstrates phase timing with fictional numbers.</p><div class="data-links"><a class="secondary data-link" href="./data/measured-raw.json" download>Download measured runs ↓</a><a class="secondary data-link" href="./data/published.json" download>Download published results ↓</a><a class="secondary data-link" href="./data/sample.json" download>Download sample data ↓</a></div></div>
     </section>
   </main>
   <footer class="wrap footer"><span><strong>CI Bench</strong> <span class="footer-separator">/</span> Maintained by Turnstile</span><span class="footer-links"><a href="#methodology">Methodology &amp; disclosure ↗</a><a href="https://github.com/withturnstile/cibench">Source on GitHub ↗</a></span></footer>

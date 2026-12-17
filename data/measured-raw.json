@@ -1,0 +1,742 @@
+{
+  "schemaVersion": 1,
+  "runs": [
+    "49982009812",
+    "49982113631",
+    "49982232539",
+    "49982339364",
+    "49982446170",
+    "49982550236",
+    "49982655428",
+    "49982756558",
+    "49982867376",
+    "49983016628",
+    "49983122574",
+    "49983226364",
+    "49983335649",
+    "49983439017",
+    "49983545734"
+  ],
+  "attempts": [
+    {
+      "workload": "project-api-integration",
+      "runner": "blacksmith",
+      "runId": "49982113631",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982113631/job/154065473821",
+      "status": "passed",
+      "queue": 6.0,
+      "setup": 4.094,
+      "tests": 0.214,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "blacksmith",
+      "runId": "49982446170",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982446170/job/154066548139",
+      "status": "passed",
+      "queue": 6.0,
+      "setup": 3.874,
+      "tests": 0.214,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "blacksmith",
+      "runId": "49982756558",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982756558/job/154067564581",
+      "status": "passed",
+      "queue": 6.0,
+      "setup": 4.833,
+      "tests": 0.216,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "blacksmith",
+      "runId": "49983122574",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983122574/job/154068773563",
+      "status": "passed",
+      "queue": 6.0,
+      "setup": 4.54,
+      "tests": 0.214,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "blacksmith",
+      "runId": "49983439017",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983439017/job/154069828447",
+      "status": "passed",
+      "queue": 6.0,
+      "setup": 4.699,
+      "tests": 0.264,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "depot",
+      "runId": "49982113631",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982113631/job/154065473933",
+      "status": "passed",
+      "queue": 1.0,
+      "setup": 8.09,
+      "tests": 0.264,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "depot",
+      "runId": "49982446170",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982446170/job/154066548181",
+      "status": "passed",
+      "queue": 1.0,
+      "setup": 8.815,
+      "tests": 0.264,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "depot",
+      "runId": "49982756558",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982756558/job/154067563365",
+      "status": "passed",
+      "queue": 2.0,
+      "setup": 7.184,
+      "tests": 0.265,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "depot",
+      "runId": "49983122574",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983122574/job/154068772832",
+      "status": "passed",
+      "queue": 1.0,
+      "setup": 7.965,
+      "tests": 0.214,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "depot",
+      "runId": "49983439017",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983439017/job/154069828348",
+      "status": "passed",
+      "queue": 1.0,
+      "setup": 7.118,
+      "tests": 0.264,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "github",
+      "runId": "49982113631",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982113631/job/154065473839",
+      "status": "passed",
+      "queue": 2.0,
+      "setup": 5.907,
+      "tests": 0.265,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "github",
+      "runId": "49982446170",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982446170/job/154066548207",
+      "status": "passed",
+      "queue": 3.0,
+      "setup": 10.162,
+      "tests": 0.466,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "github",
+      "runId": "49982756558",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982756558/job/154067563388",
+      "status": "passed",
+      "queue": 3.0,
+      "setup": 7.552,
+      "tests": 0.465,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "github",
+      "runId": "49983122574",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983122574/job/154068772945",
+      "status": "passed",
+      "queue": 3.0,
+      "setup": 7.646,
+      "tests": 0.415,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-api-integration",
+      "runner": "github",
+      "runId": "49983439017",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983439017/job/154069828450",
+      "status": "passed",
+      "queue": 2.0,
+      "setup": 8.066,
+      "tests": 0.415,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "blacksmith",
+      "runId": "49982009812",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982009812/job/154065127163",
+      "status": "passed",
+      "queue": 7.0,
+      "setup": 2.322,
+      "tests": 0.165,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "blacksmith",
+      "runId": "49982339364",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982339364/job/154066181935",
+      "status": "passed",
+      "queue": 5.0,
+      "setup": 2.661,
+      "tests": 0.114,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "blacksmith",
+      "runId": "49982655428",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982655428/job/154067235658",
+      "status": "passed",
+      "queue": 6.0,
+      "setup": 2.323,
+      "tests": 0.114,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "blacksmith",
+      "runId": "49983016628",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983016628/job/154068423225",
+      "status": "passed",
+      "queue": 6.0,
+      "setup": 2.092,
+      "tests": 0.114,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "blacksmith",
+      "runId": "49983335649",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983335649/job/154069480993",
+      "status": "passed",
+      "queue": 6.0,
+      "setup": 2.857,
+      "tests": 0.114,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "depot",
+      "runId": "49982009812",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982009812/job/154065127139",
+      "status": "passed",
+      "queue": 1.0,
+      "setup": 6.669,
+      "tests": 0.064,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "depot",
+      "runId": "49982339364",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982339364/job/154066182045",
+      "status": "passed",
+      "queue": 1.0,
+      "setup": 5.71,
+      "tests": 0.064,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "depot",
+      "runId": "49982655428",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982655428/job/154067235597",
+      "status": "passed",
+      "queue": 2.0,
+      "setup": 5.268,
+      "tests": 0.064,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "depot",
+      "runId": "49983016628",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983016628/job/154068423324",
+      "status": "passed",
+      "queue": 1.0,
+      "setup": 6.401,
+      "tests": 0.064,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "depot",
+      "runId": "49983335649",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983335649/job/154069481038",
+      "status": "passed",
+      "queue": 1.0,
+      "setup": 6.212,
+      "tests": 0.064,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "github",
+      "runId": "49982009812",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982009812/job/154065127220",
+      "status": "passed",
+      "queue": 3.0,
+      "setup": 3.174,
+      "tests": 0.315,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "github",
+      "runId": "49982339364",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982339364/job/154066181938",
+      "status": "passed",
+      "queue": 3.0,
+      "setup": 3.212,
+      "tests": 1.922,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "github",
+      "runId": "49982655428",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982655428/job/154067235537",
+      "status": "passed",
+      "queue": 4.0,
+      "setup": 2.902,
+      "tests": 0.365,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "github",
+      "runId": "49983016628",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983016628/job/154068423365",
+      "status": "passed",
+      "queue": 3.0,
+      "setup": 3.793,
+      "tests": 0.315,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "project-domain-unit",
+      "runner": "github",
+      "runId": "49983335649",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983335649/job/154069481027",
+      "status": "passed",
+      "queue": 3.0,
+      "setup": 2.554,
+      "tests": 0.315,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "blacksmith",
+      "runId": "49982232539",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982232539/job/154065829258",
+      "status": "passed",
+      "queue": 6.0,
+      "setup": 6.691,
+      "tests": 1.369,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "blacksmith",
+      "runId": "49982550236",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982550236/job/154066894722",
+      "status": "passed",
+      "queue": 6.0,
+      "setup": 6.008,
+      "tests": 1.366,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "blacksmith",
+      "runId": "49982867376",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982867376/job/154067924293",
+      "status": "passed",
+      "queue": 6.0,
+      "setup": 6.364,
+      "tests": 1.222,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "blacksmith",
+      "runId": "49983226364",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983226364/job/154069125709",
+      "status": "passed",
+      "queue": 6.0,
+      "setup": 5.565,
+      "tests": 1.323,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "blacksmith",
+      "runId": "49983545734",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983545734/job/154070170073",
+      "status": "passed",
+      "queue": 6.0,
+      "setup": 6.225,
+      "tests": 1.37,
+      "host": {
+        "os": "Linux-6.6.141-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "depot",
+      "runId": "49982232539",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982232539/job/154065829217",
+      "status": "passed",
+      "queue": 2.0,
+      "setup": 8.871,
+      "tests": 1.418,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "depot",
+      "runId": "49982550236",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982550236/job/154066894715",
+      "status": "passed",
+      "queue": 1.0,
+      "setup": 9.71,
+      "tests": 1.42,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "depot",
+      "runId": "49982867376",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982867376/job/154067924300",
+      "status": "passed",
+      "queue": 2.0,
+      "setup": 8.468,
+      "tests": 1.366,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "depot",
+      "runId": "49983226364",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983226364/job/154069125735",
+      "status": "passed",
+      "queue": 1.0,
+      "setup": 8.36,
+      "tests": 1.417,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "depot",
+      "runId": "49983545734",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983545734/job/154070170152",
+      "status": "passed",
+      "queue": 1.0,
+      "setup": 9.554,
+      "tests": 1.366,
+      "host": {
+        "os": "Linux-6.12.115+-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "github",
+      "runId": "49982232539",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982232539/job/154065829307",
+      "status": "passed",
+      "queue": 3.0,
+      "setup": 10.596,
+      "tests": 2.529,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "github",
+      "runId": "49982550236",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982550236/job/154066896490",
+      "status": "passed",
+      "queue": 2.0,
+      "setup": 16.28,
+      "tests": 3.528,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "github",
+      "runId": "49982867376",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49982867376/job/154067924331",
+      "status": "passed",
+      "queue": 3.0,
+      "setup": 14.183,
+      "tests": 3.528,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "github",
+      "runId": "49983226364",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983226364/job/154069127000",
+      "status": "passed",
+      "queue": 2.0,
+      "setup": 11.46,
+      "tests": 2.674,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    },
+    {
+      "workload": "setup-heavy-playwright",
+      "runner": "github",
+      "runId": "49983545734",
+      "jobUrl": "https://github.com/withturnstile/cibench/actions/runs/49983545734/job/154070170137",
+      "status": "passed",
+      "queue": 3.0,
+      "setup": 10.47,
+      "tests": 2.13,
+      "host": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "arch": "x86_64",
+        "logicalCpus": 4
+      },
+      "revision": "992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9"
+    }
+  ]
+}

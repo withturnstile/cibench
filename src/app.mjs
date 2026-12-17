@@ -91,13 +91,21 @@ function renderPublishedRows(rows, runners, workload) {
 }
 
 function renderRows(rows, runners, metric, metrics) {
-  const maximum = Math.max(1, ...rows.map(row => phaseKeys.reduce((sum, phase) => sum + row[phase], 0)));
+  const measured = rows.filter(row => row.total != null);
+  const maximum = Math.max(1, ...measured.map(row => phaseKeys.reduce((sum, phase) => sum + row[phase], 0)));
   const fragment = document.createDocumentFragment();
   rows.forEach((row, index) => {
     const line = document.createElement('tr');
-    line.append(runnerHeading(runners.get(row.runner), index));
+    line.append(runnerHeading(runners.get(row.runner), row.total == null ? null : index));
 
     const graph = line.insertCell();
+    if (row.total == null) {
+      graph.textContent = row.status ?? 'Unavailable';
+      graph.className = 'unavailable';
+      for (const _ of metrics) line.insertCell().textContent = '—';
+      fragment.append(line);
+      return;
+    }
     const track = document.createElement('div');
     track.className = 'track';
     track.setAttribute('role', 'img');
@@ -136,13 +144,13 @@ function downloadRows(rows, runners, state, kind) {
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `cibench-${kind}-${state.workload.id}-${state.mode}.csv`;
+  link.download = `cibench-${kind}-${state.workload.id}${kind === 'published' ? '' : `-${state.mode}`}.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function explorer(datasets) {
-  let dataset = new URLSearchParams(location.search).get('dataset') === 'sample' ? datasets.sample : datasets.published;
+  let dataset = datasets[new URLSearchParams(location.search).get('dataset')] ?? datasets.measured;
   let runners;
   let state = restoreState(dataset, new URLSearchParams(location.search));
   let rows = [];
@@ -154,19 +162,15 @@ function explorer(datasets) {
     }
     workloadPicker.replaceChildren(...state.category.workloads.map(item => new Option(item.title, item.id)));
     workloadPicker.value = state.workload.id;
-    document.querySelector('#environment-filter').hidden = published;
+    document.querySelector('#environment-filter').hidden = published || Object.keys(state.workload.results).length < 2;
     document.querySelector('#metric-filter').hidden = published;
     document.querySelector('#legend').hidden = published;
     document.querySelector('#workload-title').textContent = state.workload.title;
     document.querySelector('#workload-description').textContent = state.workload.description;
-    document.querySelector('#playwright-mock-link').hidden = !published || state.category.id !== 'e2e';
     document.querySelector('#scenario').hidden = !state.workload.scenario;
     document.querySelector('#scenario-assumptions').textContent = state.workload.scenario ?? '';
     document.querySelector('#scenario-caveat').textContent = state.workload.caveat ?? '';
-    if (published) {
-      rows = [...state.workload.results.published].sort((a, b) => (a.duration ?? Infinity) - (b.duration ?? Infinity));
-      renderPublishedRows(rows, runners, state.workload);
-      const { source } = state.workload;
+    function citeSource({ source }) {
       const link = document.createElement('a');
       link.href = source.url;
       link.textContent = source.name;
@@ -177,6 +181,11 @@ function explorer(datasets) {
         rawRuns.textContent = 'Run details';
         note.append(' · ', rawRuns);
       }
+    }
+    if (published) {
+      rows = [...state.workload.results.published].sort((a, b) => (a.duration ?? Infinity) - (b.duration ?? Infinity));
+      renderPublishedRows(rows, runners, state.workload);
+      citeSource(state.workload);
       announcement.textContent = `${rows.length} runner configurations, ${state.workload.title}, ranked by published time.`;
     } else {
       modePicker.replaceChildren(...Object.keys(state.workload.results).map(mode => new Option(modeLabels[mode], mode)));
@@ -195,8 +204,8 @@ function explorer(datasets) {
       });
       renderColumns(['Runner', 'Time breakdown', ...metrics.map(([, label]) => label)]);
       renderRows(rows, runners, state.metric, metrics);
-      note.textContent = state.workload.scenario ? 'Mock timings · No provider runs performed'
-        : `Synthetic data · ${rows[0].attempts} simulated attempts per profile · Median times`;
+      if (state.workload.source) citeSource(state.workload);
+      else note.textContent = `Synthetic data · ${rows[0].attempts} simulated attempts per profile · Median times`;
       announcement.textContent = `${rows.length} runner profiles, ${state.workload.title}, ranked by ${metricPicker.selectedOptions[0].text}.`;
     }
     const url = new URL(location.href);
@@ -269,12 +278,12 @@ function explorer(datasets) {
 }
 
 try {
-  const [published, sample] = await Promise.all(['published', 'sample'].map(async name => {
+  const [measured, published, sample] = await Promise.all(['measured', 'published', 'sample'].map(async name => {
     const response = await fetch(new URL(`../data/${name}.json`, import.meta.url));
     if (!response.ok) throw new Error(`Dataset responded with ${response.status}`);
     return response.json();
   }));
-  explorer({ published, sample });
+  explorer({ measured, published, sample });
 } catch (error) {
   console.error(error);
   document.querySelector('#workload-title').textContent = 'Dataset unavailable';
