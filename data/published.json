@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "kind": "published",
+  "runners": [
+    {
+      "id": "github",
+      "name": "GitHub-hosted",
+      "profile": "Standard hosted VM \u00b7 4 vCPU / 16 GB",
+      "label": "ubuntu-24.04"
+    },
+    {
+      "id": "blacksmith",
+      "name": "Blacksmith",
+      "profile": "Managed CI VM \u00b7 4 vCPU / 16 GB",
+      "label": "blacksmith-4vcpu-ubuntu-2404"
+    },
+    {
+      "id": "depot",
+      "name": "Depot",
+      "profile": "Managed CI VM \u00b7 4 vCPU / 16 GB",
+      "label": "depot-ubuntu-24.04-4"
+    },
+    {
+      "id": "namespace",
+      "name": "Namespace",
+      "profile": "Managed CI runner \u00b7 4 vCPU / 8 GB",
+      "label": "nscloud-ubuntu-24.04-amd64-4x8"
+    },
+    {
+      "id": "warpbuild",
+      "name": "WarpBuild",
+      "profile": "Managed CI VM \u00b7 4 vCPU / 16 GB",
+      "label": "warp-ubuntu-2404-x64-4x"
+    },
+    {
+      "id": "github2",
+      "name": "GitHub-hosted",
+      "profile": "Standard hosted VM \u00b7 2 vCPU",
+      "label": "ubuntu-latest"
+    },
+    {
+      "id": "compiler",
+      "name": "compiler.dev",
+      "profile": "Managed CI runner \u00b7 8 vCPU"
+    }
+  ],
+  "categories": [
+    {
+      "id": "unit",
+      "label": "Unit tests",
+      "workloads": [
+        {
+          "id": "vitest",
+          "title": "Zod \u00b7 Vitest suite",
+          "description": "Median for the Zod test command, including type checking. Dependency install and build are outside this timing.",
+          "scope": "Test command",
+          "source": {
+            "name": "RunnersBench",
+            "url": "https://runnersbench.com/",
+            "raw": "https://github.com/lockyer-labs/runnersbench/actions/runs/49693493545",
+            "note": "Dec 16, 2026 UTC \u00b7 Linux x64 \u00b7 3 attempts per runner configuration"
+          },
+          "baseline": "github",
+          "results": {
+            "published": [
+              {
+                "runner": "github",
+                "duration": 62.2
+              },
+              {
+                "runner": "blacksmith",
+                "duration": 35.2
+              },
+              {
+                "runner": "depot",
+                "duration": 38.0
+              },
+              {
+                "runner": "namespace",
+                "duration": 30.6
+              },
+              {
+                "runner": "warpbuild",
+                "duration": 45.4
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "integration",
+      "label": "Database integration",
+      "workloads": [
+        {
+          "id": "pg-api",
+          "title": "Spring Boot \u00b7 Kafka + PostgreSQL",
+          "description": "A Maven Testcontainers workflow with Kafka and Postgres. Time covers the full CI workflow. Includes setup, and runner sizes differ.",
+          "scope": "Whole workflow",
+          "source": {
+            "name": "compiler.dev",
+            "url": "https://compiler.dev/benchmarks",
+            "note": "Oct 8, 2026 \u00b7 Vendor-published \u00b7 1 GitHub run and 1\u20132 compiler.dev runs per stack \u00b7 unequal CPU sizes"
+          },
+          "baseline": "github2",
+          "results": {
+            "published": [
+              {
+                "runner": "github2",
+                "duration": 114
+              },
+              {
+                "runner": "compiler",
+                "duration": 72
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "e2e",
+      "label": "Browser E2E",
+      "workloads": [
+        {
+          "id": "browser-app",
+          "title": "Next.js + Supabase \u00b7 Playwright",
+          "description": "A Playwright workflow from first queued job to last completed job. Includes setup, and runner sizes differ.",
+          "scope": "Whole workflow",
+          "source": {
+            "name": "compiler.dev",
+            "url": "https://compiler.dev/benchmarks",
+            "note": "Oct 8, 2026 \u00b7 Vendor-published \u00b7 1 GitHub run and 1\u20132 compiler.dev runs per stack \u00b7 unequal CPU sizes"
+          },
+          "baseline": "github2",
+          "results": {
+            "published": [
+              {
+                "runner": "github2",
+                "duration": 243
+              },
+              {
+                "runner": "compiler",
+                "duration": 168
+              }
+            ]
+          }
+        },
+        {
+          "id": "browser-suite",
+          "title": "Remix + PostgreSQL \u00b7 Vitest + Playwright",
+          "description": "A mixed test workflow that includes browser E2E. Time covers the full workflow across 10 shards.",
+          "scope": "Whole workflow",
+          "source": {
+            "name": "compiler.dev",
+            "url": "https://compiler.dev/benchmarks",
+            "note": "Oct 8, 2026 \u00b7 Vendor-published \u00b7 1 GitHub run and 1\u20132 compiler.dev runs per stack \u00b7 unequal CPU sizes"
+          },
+          "baseline": "github2",
+          "results": {
+            "published": [
+              {
+                "runner": "github2",
+                "duration": 187
+              },
+              {
+                "runner": "compiler",
+                "duration": 78
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "container",
+      "label": "Container builds",
+      "workloads": [
+        {
+          "id": "container-cold",
+          "title": "Plausible \u00b7 Cold Docker build",
+          "description": "Median time to build the production image from scratch. Source download is outside this timing.",
+          "scope": "Build command",
+          "source": {
+            "name": "RunnersBench",
+            "url": "https://runnersbench.com/",
+            "raw": "https://github.com/lockyer-labs/runnersbench/actions/runs/49693493545",
+            "note": "Dec 16, 2026 UTC \u00b7 Linux x64 \u00b7 3 attempts per runner configuration"
+          },
+          "baseline": "github",
+          "results": {
+            "published": [
+              {
+                "runner": "github",
+                "duration": 221.4
+              },
+              {
+                "runner": "blacksmith",
+                "duration": 133.4
+              },
+              {
+                "runner": "depot",
+                "duration": 126.0
+              },
+              {
+                "runner": "namespace",
+                "duration": 129.9
+              },
+              {
+                "runner": "warpbuild",
+                "duration": 142.8
+              }
+            ]
+          }
+        },
+        {
+          "id": "container-cached",
+          "title": "Plausible \u00b7 Cached Docker rebuild",
+          "description": "Median time to rebuild after a source edit, using each provider\u2019s Docker layer cache where available. A dash means no valid cached timing was published for that configuration.",
+          "scope": "Build command",
+          "source": {
+            "name": "RunnersBench",
+            "url": "https://runnersbench.com/",
+            "raw": "https://github.com/lockyer-labs/runnersbench/actions/runs/49693493545",
+            "note": "Dec 16, 2026 UTC \u00b7 Linux x64 \u00b7 3 attempts per runner configuration"
+          },
+          "baseline": "github",
+          "results": {
+            "published": [
+              {
+                "runner": "github",
+                "duration": 189.1
+              },
+              {
+                "runner": "blacksmith",
+                "duration": 23.4
+              },
+              {
+                "runner": "depot",
+                "duration": 6.0
+              },
+              {
+                "runner": "namespace",
+                "duration": 20.4
+              },
+              {
+                "runner": "warpbuild",
+                "duration": null
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
