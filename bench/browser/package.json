@@ -1,0 +1,7 @@
+{
+  "name": "cibench-browser-smoke",
+  "private": true,
+  "dependencies": {
+    "playwright": "1.57.0"
+  }
+}

@@ -4,6 +4,8 @@ CI Bench compares CI runners and execution sandboxes by test workload. The explo
 
 CI Bench is a working name. Turnstile maintains this project and plans to include its reusable sandbox in published comparisons.
 
+The website, benchmark fixtures, workflows, and analysis live together in this repository. [GitHub Pages serves the explorer](https://withturnstile.github.io/cibench/). GitHub Actions keeps individual benchmark runs and their artifacts for review.
+
 ## Run locally
 
 The website is static and has no build step.
@@ -32,6 +34,25 @@ The pilot includes small original tests so the phase timer and failure handling 
 
 The opt-in [GitHub Actions pilot](.github/workflows/pilot.yml) runs one workload on a configured Linux runner label and uploads one raw JSON artifact per attempt. It requires a repository where the runner is registered. The workflow is manual so a fork can install its own providers and control paid usage.
 
+## Run the setup-heavy Playwright benchmark
+
+The [setup-heavy workflow](.github/workflows/setup-heavy-playwright.yml) installs pinned dependencies and Chromium, builds the fixture app, and seeds a PGlite database running PostgreSQL in-process. It starts the app and runs the same browser tests across configured runners. The workflow uploads raw phase records and a reconciled JSON bundle that adds GitHub job queue and start timestamps.
+
+| Provider | Runner configuration |
+| --- | --- |
+| GitHub-hosted | Linux x64 public-repository baseline, `ubuntu-24.04`. |
+| Blacksmith | Managed 4 vCPU Linux x64 runner. Enabled by default for a manually dispatched run. |
+| Turnstile | Opt-in via the existing Turnstile GitHub App and its sandbox runner output. Add this repo to the app’s selected repositories first. |
+| Depot | Opt-in via the 4 vCPU Depot managed runner. Connect the repo through Depot’s [GitHub Actions runner setup](https://depot.dev/docs/github-actions/quickstart) and confirm the runner group can serve this public repo. |
+
+For a baseline-only run:
+
+```sh
+gh workflow run setup-heavy-playwright.yml -f blacksmith=false -f turnstile=false -f depot=false
+```
+
+Download the `playwright-results-*` artifact from the workflow run. The output records the actual runner label and separates the Turnstile dispatch gate from runner queue time. Check whether a prepared snapshot was used before interpreting Turnstile’s setup time. Review raw artifacts before promoting a run into the website dataset.
+
 ## First measured release
 
 Start with GitHub-hosted Linux x64 as the baseline, two or three replacement runners, and Turnstile on its documented backing runner. Record the backing runner and the integration path for every sandbox. Include two public suites per category, with pinned commits and dependencies. The smoke workloads are for harness checks. Candidate categories:
@@ -46,7 +67,7 @@ Run matched fresh and prepared configurations in interleaved batches across prov
 
 For each measured release, publish a manifest of runner sizes, software versions, provisioned state, date, repeat count, provider credits, and methods. Capture GitHub job timestamps and failed/unavailable jobs outside the work process, then reconcile those records with uploaded attempts. Include job pickup through first-test start in setup, even if some provisioning happened before the harness process ran. Publish the raw attempts alongside comparison outputs. Per-run billed cost should include failures, billing granularity, and stated plan and preparation allocations. Report p95 only with a repeat count that supports it.
 
-Queue capture, billing collection, provider adapters, and measured-data publishing are still to be wired. Paid subscriptions, cloud infrastructure, and provider accounts are managed separately from this repo. Before onboarding, confirm each provider permits public benchmarking and document any supplied credits or special configuration.
+Billing collection and measured-data publishing still need to be wired. Paid subscriptions, cloud infrastructure, and provider accounts are managed separately from this repo. Before onboarding, confirm each provider permits public benchmarking and document any supplied credits or special configuration.
 
 ## References and licensing
 

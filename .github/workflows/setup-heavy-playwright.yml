@@ -1,0 +1,142 @@
+name: Setup-heavy Playwright benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      blacksmith:
+        description: Include the Blacksmith 4 vCPU runner
+        type: boolean
+        default: true
+      turnstile:
+        description: Include Turnstile after the GitHub App has repository access
+        type: boolean
+        default: false
+      depot:
+        description: Include Depot after its runner app is installed
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      runners: ${{ steps.matrix.outputs.runners }}
+    steps:
+      - id: matrix
+        env:
+          INCLUDE_BLACKSMITH: ${{ inputs.blacksmith }}
+          INCLUDE_DEPOT: ${{ inputs.depot }}
+          GITHUB_BASELINE_LABEL: ${{ vars.CIBENCH_GITHUB_RUNNER || 'ubuntu-24.04' }}
+        run: |
+          runners=$(jq -nc --arg github "$GITHUB_BASELINE_LABEL" \
+            --arg blacksmith "$INCLUDE_BLACKSMITH" --arg depot "$INCLUDE_DEPOT" \
+            '[{id: "github", label: $github}]
+              + (if $blacksmith == "true" then [{id: "blacksmith", label: "blacksmith-4vcpu-ubuntu-2404"}] else [] end)
+              + (if $depot == "true" then [{id: "depot", label: "depot-ubuntu-24.04-4"}] else [] end)')
+          echo "runners=$runners" >> "$GITHUB_OUTPUT"
+  runner:
+    needs: plan
+    name: benchmark-${{ matrix.runner.id }}
+    runs-on: ${{ matrix.runner.label }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(needs.plan.outputs.runners) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run the full browser suite
+        env:
+          PROVIDER: ${{ matrix.runner.id }}
+        run: python3 bench/run.py setup-heavy-playwright --runner "$PROVIDER"
+      - name: Upload raw phase record
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: raw-${{ matrix.runner.id }}-${{ github.run_attempt }}
+          path: bench-result.json
+          if-no-files-found: warn
+
+  turnstile-gate:
+    if: inputs.turnstile
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+    outputs:
+      runner: ${{ steps.label.outputs.runner }}
+    steps:
+      - id: gate
+        if: vars.CIBENCH_TURNSTILE_RUNNER == ''
+        uses: withturnstile/ci@9dbdbbd9f9218bfa237fcd5ae09d02b4000db59e
+      - id: label
+        env:
+          CONFIGURED_LABEL: ${{ vars.CIBENCH_TURNSTILE_RUNNER }}
+          RUNNER_MAP: ${{ steps.gate.outputs.runner }}
+        run: |
+          label="$CONFIGURED_LABEL"
+          if [ -z "$label" ]; then
+            label=$(printf '%s' "$RUNNER_MAP" | jq -r '.turnstile // empty')
+          fi
+          if ! [[ "$label" =~ ^[a-zA-Z0-9][a-zA-Z0-9._:-]*$ ]] || [[ "$label" == ubuntu-* ]]; then
+            echo "::error::Turnstile did not supply a sandbox runner label. Check the app installation or use a verified CIBENCH_TURNSTILE_RUNNER label."
+            exit 1
+          fi
+          echo "runner=$label" >> "$GITHUB_OUTPUT"
+
+  turnstile:
+    if: inputs.turnstile
+    needs: turnstile-gate
+    name: benchmark-turnstile
+    runs-on: ${{ needs.turnstile-gate.outputs.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run the full browser suite
+        env:
+          CIBENCH_PREPARED_ROOT: ${{ vars.CIBENCH_TURNSTILE_PREPARED_ROOT }}
+        run: python3 bench/run.py setup-heavy-playwright --runner turnstile --mode prepared
+      - name: Upload raw phase record
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: raw-turnstile-${{ github.run_attempt }}
+          path: bench-result.json
+          if-no-files-found: warn
+
+  collect:
+    if: always()
+    needs: [runner, turnstile]
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Download raw phase records
+        if: needs.runner.result != 'skipped' || needs.turnstile.result != 'skipped'
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: raw-*-${{ github.run_attempt }}
+          path: raw-results
+      - name: Reconcile GitHub job clocks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[]' | jq -s '.' > benchmark-jobs.json
+          python3 bench/collect.py benchmark-jobs.json raw-results benchmark-results.json
+      - name: Upload result bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: playwright-results-${{ github.run_attempt }}
+          path: benchmark-results.json

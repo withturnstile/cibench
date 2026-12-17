@@ -1,0 +1,68 @@
+name: Benchmark pilot
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Configured runner label
+        default: ubuntu-24.04
+        type: string
+      workload:
+        description: Smoke workload
+        type: choice
+        options:
+          - unit-smoke
+          - database-smoke
+          - browser-smoke
+      repetitions:
+        description: Independent jobs (1–10)
+        type: number
+        default: 3
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      iterations: ${{ steps.plan.outputs.iterations }}
+    steps:
+      - id: plan
+        env:
+          REPETITIONS: ${{ inputs.repetitions }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          count = int(os.environ["REPETITIONS"])
+          if not 1 <= count <= 10:
+              raise SystemExit("Repetitions must be between 1 and 10.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("iterations=" + json.dumps(list(range(1, count + 1))), file=output)
+          PY
+  run:
+    needs: plan
+    name: ${{ inputs.workload }} / ${{ matrix.iteration }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        iteration: ${{ fromJSON(needs.plan.outputs.iterations) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Measure workload
+        env:
+          WORKLOAD: ${{ inputs.workload }}
+          RUNNER_LABEL: ${{ inputs.runner }}
+        run: python3 bench/run.py "$WORKLOAD" --runner "$RUNNER_LABEL"
+      - name: Upload raw attempt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: attempt-${{ matrix.iteration }}
+          path: bench-result.json
+          if-no-files-found: warn

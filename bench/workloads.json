@@ -1,0 +1,90 @@
+{
+  "unit-smoke": {
+    "category": "unit",
+    "timeoutSeconds": 60,
+    "setup": [],
+    "test": [
+      [
+        "python3",
+        "-m",
+        "unittest",
+        "bench.pilot.UnitTests"
+      ]
+    ]
+  },
+  "database-smoke": {
+    "category": "integration",
+    "timeoutSeconds": 180,
+    "setup": [
+      [
+        "python3",
+        "-m",
+        "bench.pilot",
+        "prepare"
+      ]
+    ],
+    "test": [
+      [
+        "python3",
+        "-m",
+        "unittest",
+        "bench.pilot.IntegrationTests"
+      ]
+    ],
+    "cleanup": [
+      [
+        "python3",
+        "-m",
+        "bench.pilot",
+        "cleanup"
+      ]
+    ]
+  },
+  "browser-smoke": {
+    "category": "e2e",
+    "timeoutSeconds": 300,
+    "setup": [
+      [
+        "npm",
+        "ci",
+        "--prefix",
+        "bench/browser"
+      ],
+      [
+        "npm",
+        "exec",
+        "--prefix",
+        "bench/browser",
+        "--",
+        "playwright",
+        "install",
+        "chromium"
+      ]
+    ],
+    "test": [
+      [
+        "node",
+        "--test",
+        "bench/browser/app.test.mjs"
+      ]
+    ]
+  },
+  "setup-heavy-playwright": {
+    "category": "e2e",
+    "timeoutSeconds": 600,
+    "setup": [
+      [
+        "python3",
+        "bench/setup-heavy/fixture.py",
+        "setup"
+      ]
+    ],
+    "test": [
+      [
+        "python3",
+        "bench/setup-heavy/fixture.py",
+        "test"
+      ]
+    ]
+  }
+}
