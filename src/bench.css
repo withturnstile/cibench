@@ -90,3 +90,40 @@ li p, .reading a { font-size: 14px; }
   nav { width: 100%; justify-content: space-between; gap: 5px; }
   .categories { display: grid; grid-template-columns: 1fr 1fr; }
 }
+#description { max-width: 640px; }
+#insights { margin-top: 36px; }
+#insights h2 { font-size: clamp(23px, 3vw, 32px); }
+#revision, .history-note { font-size: 13px; color: var(--muted); }
+#revision { flex: none; }
+#spread { display: grid; grid-template-columns: repeat(3, 1fr); }
+#spread div { display: grid; gap: 5px; padding: 18px 20px; }
+#spread div + div { border-left: 1px solid var(--line); }
+#spread strong { font-size: 14px; font-weight: 600; }
+#spread span { font: 13px var(--mono); }
+#spread span:first-of-type { color: var(--green); font-weight: 500; font-size: 17px; margin-bottom: 6px; }
+#spread small { color: var(--muted); }
+.history-note { margin: 20px 0 8px; }
+#trend { max-height: 320px; }
+#trend table { min-width: 500px; table-layout: fixed; }
+#trend thead { position: sticky; top: 0; }
+#trend th:nth-child(2) { width: auto; }
+#trend tr:first-child:not(.selected) { background: transparent; }
+#trend .selected { background: #f0f3e8; }
+.history-bar { display: block; padding-bottom: 5px; background: linear-gradient(var(--tests),var(--tests)) left bottom / var(--size) 3px no-repeat; }
+#trend .text-button { font-size: 13px; }
+#matrix { overflow-x: auto; }
+@media (max-width: 720px) {
+  #spread { grid-template-columns: 1fr; }
+  #spread div { grid-template-columns: auto 1fr; padding: 12px; font-size: 12px; }
+  #spread div + div { border-left: none; border-top: 1px solid var(--line); }
+  #spread span:first-of-type { text-align: right; font-size: 14px; }
+  #spread small { grid-column: 1; grid-row: 2; align-self: center; }
+  #spread span { font-size: 11px; text-align: right; }
+  #insights .section-head { flex-wrap: wrap; }
+}
+#spread .delta { grid-column: 1 / -1; grid-row: auto; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 5px; }
+@media (max-width: 540px) {
+  #trend table { min-width: 0; }
+  #trend th, #trend td { white-space: normal; font-size: 10px; padding: 9px 4px; }
+  #trend .text-button { font-size: 11px; }
+}

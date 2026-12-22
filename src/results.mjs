@@ -1,6 +1,17 @@
 export const phases = ['queue', 'setup', 'tests'];
 
 export function measure(record) {
+  if ('tests' in record) {
+    const { job, queue, setup, tests } = record;
+    if (
+      ![queue, setup, tests].every((value) => Number.isSafeInteger(value) && value >= 0) ||
+      !tests ||
+      !/^https:\/\/github\.com\/withturnstile\/cibench\/actions\/runs\/\d+\/job\/\d+$/.test(job)
+    ) {
+      throw new Error('Invalid measured record');
+    }
+    return { job, queue, setup, tests, total: queue + setup + tests };
+  }
   const [created, started, test, end] = ['created', 'started', 'test', 'end'].map((key) =>
     Date.parse(record[key]),
   );

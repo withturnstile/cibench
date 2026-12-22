@@ -46,6 +46,7 @@
         <div class="toolbar">
           <div class="filters">
             <label>Workload<select id="workload"></select></label>
+            <label id="day-filter">Snapshot (UTC)<select id="day"></select></label>
             <label id="rank">Rank by<select id="metric">
               <option value="total">Total time</option>
               <option value="tests">Test execution</option>
@@ -56,7 +57,7 @@
           <button class="secondary" id="copy">Copy link</button>
         </div>
         <div class="chart-head">
-          <div><h3 id="title">Loading benchmarks…</h3><p id="meta"></p></div>
+          <div><h3 id="title">Loading benchmarks…</h3><p id="meta"></p><p id="description"></p><button id="daily-link" class="text-button" hidden>View daily CI Bench results →</button></div>
           <div class="legend" id="legend"></div>
         </div>
         <div id="chart"></div>
@@ -66,11 +67,20 @@
         </div>
         <div id="status" role="status" class="sr-only"></div>
       </div>
+      <section id="insights">
+        <div class="section-head">
+          <div><p class="eyebrow">Performance history</p><h2 id="trend-title"></h2></div>
+          <a id="revision"></a>
+        </div>
+        <div class="panel" id="spread"></div>
+        <p class="history-note">Each bar shows the median of five attempts. The chart covers up to 30 successful dates. Select a date to inspect the runs above.</p>
+        <div class="table-shell panel" id="trend" tabindex="0" role="region" aria-label="Historical medians"></div>
+      </section>
     </section>
       <section class="wrap profiles" id="runners">
         <div class="eyebrow">Runner profiles</div>
         <h2>Runners by test type</h2>
-        <p>Median time from job creation to test completion. Select a time to inspect the individual runs.</p>
+        <p><span id="latest"></span> Median time from job creation to test or build completion. Select a time to inspect the individual runs.</p>
         <div id="matrix" class="panel table-shell"></div>
       </section>
       <section class="wrap reading" id="methodology">
@@ -85,6 +95,9 @@
               Unit tests check project names and search patterns in Node.js. Integration tests exercise HTTP
               requests against 50,000 seeded records in PGlite, an in-process PostgreSQL database. Browser
               tests build the app and run two Playwright scenarios in Chromium with two workers.
+              Docker builds install locked dependencies and bundle the same app on Node 22.16.0. The cold
+              build bypasses layer reuse. Cached runs prime the local builder and edit the source during setup.
+              Choose build execution to exclude that preparation.
             </p>
             <a
               href="https://github.com/withturnstile/cibench/tree/992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9/bench"
@@ -94,20 +107,19 @@
           <details>
             <summary>Where do the timings come from?</summary>
             <p>
-              On December 17, 2026 UTC, five rounds alternated unit, integration and browser suites at
-              revision <code>992cbcf</code>. Each dispatch requested all three Ubuntu 24.04 x64 runners
-              together. All 45 jobs passed.
+              The <a href="https://github.com/withturnstile/cibench/actions/workflows/daily.yml">daily workflow</a>
+              is scheduled for 05:17 UTC. Each of five rounds requests the workloads on all three Linux x64
+              providers. We publish complete, passing sets only. If a day fails or is delayed, the last successful
+              results stay visible. Missing days are omitted. These figures cannot establish reliability.
             </p>
             <p>
-              Queue spans GitHub job creation to pickup. Setup spans pickup through checkout and any fixture
-              preparation to the test marker. Test time runs from that marker to the harness success message,
-              including cleanup and logging. Total spans creation to that message, excluding artifact upload.
+              Queue runs from GitHub job creation to pickup, including any capacity limits. Setup runs from
+              pickup to the command and includes checkout and fixture preparation. The harness times command
+              execution with a monotonic clock, excluding cleanup and artifact upload. Job clocks have
+              one-second resolution. Small differences can reflect clock skew.
             </p>
-            <p>
-              These are estimates from GitHub job timestamps and log lines. Job clocks have whole-second
-              resolution. Clock skew and logging overhead can affect short tests. Five attempts describe this
-              snapshot and cannot establish long-term reliability.
-            </p>
+            <p>The December 17 baseline uses the original <a href="https://github.com/withturnstile/cibench/blob/b78d887/data/measured-raw.json">reconciled records</a>
+              for the three test suites. Those rounds dispatched one suite at a time.</p>
           </details>
           <details>
             <summary>How are runners ranked?</summary>
@@ -178,7 +190,7 @@
           <h2>Verify the results</h2>
         </div>
         <div class="links">
-          <a href="./data/attempts.json" download>45 job records · JSON ↓</a
+          <a href="./data/history.json" download>Last 30 successful dates · JSON (ms) ↓</a><a href="https://github.com/withturnstile/cibench/tree/benchmark-history">Full history on GitHub ↗</a
           ><a href="./data/published.json" download>External results · JSON ↓</a
           ><a href="./archive.html">Explore external comparisons and synthetic examples →</a
           ><a href="https://github.com/withturnstile/cibench">Source and reproduction guide ↗</a>

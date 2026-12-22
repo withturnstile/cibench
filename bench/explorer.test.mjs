@@ -32,3 +32,18 @@ test('phase rankings are independent of total rankings', () => {
   assert.throws(() => measure({ ...rows[0], test: 'invalid' }));
   assert.throws(() => summarize([], { id: 'depot' }, 'total'));
 });
+
+import { seriesFor, trend } from '../src/history.mjs';
+
+test('daily medians use measured timings and omit dates without that suite', () => {
+  const days = JSON.parse(readFileSync(new URL('../data/history.json', import.meta.url)));
+  const providers = runners.map((id) => ({ id, name: id }));
+  const history = seriesFor(days, 'project-domain-unit', providers, 'total');
+  assert.deepEqual(
+    history[0].results.map((r) => r.value),
+    [7108, 8437, 7332],
+  );
+  assert.equal(seriesFor(days.slice(0, 1), 'app-cold', providers, 'total').length, 0);
+  assert.match(trend(history, providers, days[0]), /2026-12-17/);
+  assert.throws(() => measure({ ...days[0].rows[0], queue: -1 }));
+});

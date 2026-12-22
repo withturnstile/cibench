@@ -16,19 +16,17 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 Open [the local explorer](http://127.0.0.1:4173/). Use the test type and workload controls to choose a suite, then rank by total, queue, setup or test time. Expand a row to audit the individual jobs. Copy a link or export the selection as CSV. Run the snapshot checks with `node --test bench/explorer.test.mjs` on Node 22 or later.
 
-## December 17 snapshot
+## Daily measurements
 
-[45 job records](data/attempts.json) cover all 15 successful dispatches of [the workflow at 992cbcf](https://github.com/withturnstile/cibench/blob/992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9/.github/workflows/setup-heavy-playwright.yml). The public repository baseline uses ubuntu-24.04. Each suite ran five times per provider. All 45 jobs passed. The numbers are estimates from logs, in seconds.
+[Daily CI benchmarks](.github/workflows/daily.yml) runs at 05:17 UTC on the upstream main branch. Each of five sequential rounds starts 15 Linux x64 jobs, one per provider and workload. This is **75 benchmark jobs a day**, including 25 each on Depot and Blacksmith. Provider usage can be billable. A failed round stops the series. Run all jobs again from Actions or start a fresh dispatch with `gh workflow run daily.yml --ref main`. A partial rerun cannot establish a matched snapshot.
 
-| Suite | GitHub Actions | Blacksmith | Depot |
-| --- | ---: | ---: | ---: |
-| Unit | 7.11 | 8.44 | 7.33 |
-| API integration | 11.08 | 10.78 | 9.38 |
-| Browser E2E | 16.24 | 13.63 | 12.97 |
+The three test fixtures are joined by two builds of the [CI Bench image](bench/Dockerfile). Cold builds use Docker's --no-cache flag. The base image may be local. Cached runs first build the same image, change a source comment and rebuild using the local cache. The first build and edit count as setup. Compare build execution to isolate the second build. Zod and Plausible results remain separately labeled third-party snapshots.
 
-To audit a record, follow its job URL. Use the final numeric ID in `gh api repos/withturnstile/cibench/actions/jobs/JOB_ID` for the labels, revision, created_at and started_at. Check `gh run view --repo withturnstile/cibench --job JOB_ID --log` for WORKLOAD, the test phase marker and the final passed message while GitHub retains the logs. The snapshot preserves these timestamps even after log expiry.
+[The collector](bench/daily.py) joins GitHub job timestamps with the harness artifacts. Queue covers job creation to pickup, setup covers pickup to command start, and execution is the monotonic command duration. All values in the website history are milliseconds. Five samples support a median and observed range. Job times have one-second resolution and reflect any provider concurrency limits. Reports include only complete passing days, so they cannot measure failure rates.
 
-[The calculation](src/results.mjs) parses timestamps to milliseconds. Queue runs from job creation to pickup, setup from pickup to `::phase::test`, and tests through `passed: bench-result.json`, including cleanup. Total spans creation through that same message. Each metric uses the third sorted observation. Stacks show the actual phases of the middle total run. Clock skew, whole-second job timestamps, log overhead and a small sample limit precision. The harness JSON uses different timing boundaries and should stay in a separate series.
+Within the daily workflow, only the collector has repository write access. It verifies all 75 records, labels, machine sizes, attempts and revisions. It replaces a same-day snapshot or appends a new day to [benchmark-history](https://github.com/withturnstile/cibench/tree/benchmark-history), retaining 30 successful dates in history.json and older data in Git. The workflow calls Pages directly after pushing. Ordinary Pages builds also load that branch, so a design change preserves new results. If deployment fails after the data commit, rerun Publish website without spending more runner minutes.
+
+Local development uses [the December 17 seed](data/history.json) from the [original reconciled artifacts](https://github.com/withturnstile/cibench/blob/b78d887/data/measured-raw.json). Earlier log estimates in data/attempts.json are retained for audit only. To preview live data, stage the site as in pages.yml with history/history.json checked out from benchmark-history. Run `python3 -m unittest bench.test_daily` and `node --test bench/explorer.test.mjs` before publishing.
 
 ## Add a runner
 
@@ -111,7 +109,7 @@ Run matched fresh and prepared configurations in interleaved batches across prov
 
 For each measured release, publish a manifest of runner sizes, software versions, provisioned state, date, repeat count, provider credits, and methods. Capture GitHub job timestamps and failed/unavailable jobs outside the work process, then reconcile those records with uploaded attempts. Include job pickup through first-test start in setup, even if some provisioning happened before the harness process ran. Publish the raw attempts alongside comparison outputs. Per-run billed cost should include failures, billing granularity, and stated plan and preparation allocations. Report p95 only with a repeat count that supports it.
 
-Billing collection and automatic publication still need to be wired. Paid subscriptions, cloud infrastructure, and provider accounts are managed separately from this repo. Before onboarding, confirm each provider permits public benchmarking and document any supplied credits or special configuration.
+Billing collection remains separate from daily publication. Paid subscriptions, cloud infrastructure, and provider accounts are managed separately from this repo. Before onboarding, confirm each provider permits public benchmarking and document any supplied credits or special configuration.
 
 ## References and licensing
 
