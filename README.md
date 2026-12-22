@@ -2,7 +2,7 @@
 
 CI Bench compares CI runners and execution sandboxes by test workload. The explorer shows where the time goes from queue through setup and execution, so teams can choose based on the checks they actually run.
 
-CI Bench is a working name. Turnstile maintains this project and plans to include its reusable sandbox in published comparisons.
+Turnstile maintains this project. Its runner is coming soon and is excluded from the measured results.
 
 The website, benchmark fixtures, workflows, and analysis live together in this repository. [GitHub Pages serves the explorer](https://withturnstile.github.io/cibench/). GitHub Actions keeps individual benchmark runs and their artifacts for review.
 
@@ -14,9 +14,40 @@ The website is static and has no build step.
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open [the local explorer](http://127.0.0.1:4173/). Published results list named runner configurations and cite the original measurements for each workload. The sample view demonstrates queue, setup, and test timing using invented numbers. Its setup-heavy Playwright scenario illustrates Turnstile, GitHub-hosted, Blacksmith, and Depot side by side. The comparison URL preserves the dataset and filters. Download the selected comparison as CSV or either dataset as JSON.
+Open [the local explorer](http://127.0.0.1:4173/). Use the test type and workload controls to choose a suite, then rank by total, queue, setup or test time. Expand a row to audit the individual jobs. Copy a link or export the selection as CSV. Run the snapshot checks with `node --test bench/explorer.test.mjs` on Node 22 or later.
 
-## Published comparisons
+## December 17 snapshot
+
+[45 job records](data/attempts.json) cover all 15 successful dispatches of [the workflow at 992cbcf](https://github.com/withturnstile/cibench/blob/992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9/.github/workflows/setup-heavy-playwright.yml). The public repository baseline uses ubuntu-24.04. Each suite ran five times per provider. All 45 jobs passed. The numbers are estimates from logs, in seconds.
+
+| Suite | GitHub Actions | Blacksmith | Depot |
+| --- | ---: | ---: | ---: |
+| Unit | 7.11 | 8.44 | 7.33 |
+| API integration | 11.08 | 10.78 | 9.38 |
+| Browser E2E | 16.24 | 13.63 | 12.97 |
+
+To audit a record, follow its job URL. Use the final numeric ID in `gh api repos/withturnstile/cibench/actions/jobs/JOB_ID` for the labels, revision, created_at and started_at. Check `gh run view --repo withturnstile/cibench --job JOB_ID --log` for WORKLOAD, the test phase marker and the final passed message while GitHub retains the logs. The snapshot preserves these timestamps even after log expiry.
+
+[The calculation](src/results.mjs) parses timestamps to milliseconds. Queue runs from job creation to pickup, setup from pickup to `::phase::test`, and tests through `passed: bench-result.json`, including cleanup. Total spans creation through that same message. Each metric uses the third sorted observation. Stacks show the actual phases of the middle total run. Clock skew, whole-second job timestamps, log overhead and a small sample limit precision. The harness JSON uses different timing boundaries and should stay in a separate series.
+
+## Add a runner
+
+[RunnersBench accepts suggestions](https://github.com/lockyer-labs/runnersbench#adding-a-provider) and documents provider configuration. [RunsOn](https://github.com/runs-on-demo/benchmark-public#readme) documents running a fork and extending its runner list. CI Bench accepts [suggestions and evidence through issues](https://github.com/withturnstile/cibench/issues/new?template=runner.yml). Maintainers review entries before adding them to the website.
+
+1. Fork the repository and enable Actions. Check public benchmarking terms and spend limits. Install the provider only on the fork. Use isolated, ephemeral runners with no persistent credentials and restrict access to trusted workflows.
+2. In Settings → Secrets and variables → Actions → Variables, set `CIBENCH_CANDIDATE` to a single Linux x64 runner label. Prefer Ubuntu 24.04, 4 vCPU and 16 GB for comparability. Verify the GitHub baseline size, especially on private repositories.
+3. In Actions → Setup-heavy Playwright benchmark, check candidate, uncheck providers you have not installed and select the workload. Alternate the three suites for five rounds at one commit. Wait for each dispatch to finish before starting the next. From a checkout of the fork, the following launches one comparison. Replace OWNER and the workload as needed.
+
+```sh
+gh workflow run setup-heavy-playwright.yml --repo OWNER/cibench \
+  -f workload=project-domain-unit -f candidate=true -f blacksmith=false -f depot=false
+```
+
+4. Include `project-domain-unit`, `project-api-integration` and `setup-heavy-playwright`. Save the `playwright-results-*` bundles, including failed attempts and any missing jobs. Review files for secrets before sharing. Submit the job links, bundles, revision, runner label, backing hardware, software, cache policy, affiliation and credits in the issue. Keep the suite, workers and pass criteria unchanged. Proposals without measurements are welcome too.
+
+## External comparisons and archive
+
+The [archive](archive.html) retains earlier third-party comparisons and fictional scenarios, including a Turnstile mockup. Synthetic numbers never enter the measured leaderboard.
 
 [RunnersBench](https://runnersbench.com/) supplies selected 4 vCPU Linux x64 configurations for the Zod test command and cold/cached Plausible Docker builds. Rows cite the [December 16, 2026 UTC benchmark run](https://github.com/lockyer-labs/runnersbench/actions/runs/49693493545). [compiler.dev](https://compiler.dev/benchmarks) supplies whole-workflow timings for selected Testcontainers and Playwright stacks and compares a 2 vCPU GitHub runner with its own 8 vCPU runner. Each table uses one source, keeps its published timing scope, and ranks only configurations with available timings. Runner profile descriptions are descriptive labels for the configuration in each comparison. The dataset has no Turnstile measurements yet.
 
@@ -66,7 +97,7 @@ npx playwright install chromium && npm run test:e2e
 
 Turnstile Sandbox is measured through this workflow instead of a runner label. It reads the pull request jobs on `main` and adds a `turnstile` gate job through its standard setup. In shadow mode every job still runs on GitHub, and each pull request gets a Turnstile Sandbox check with the sandbox timing for the same jobs.
 
-## First measured release
+## Future release guidelines
 
 Start with GitHub-hosted Linux x64 as the baseline, two or three replacement runners, and Turnstile on its documented backing runner. Record the backing runner and the integration path for every sandbox. Include two public suites per category, with pinned commits and dependencies. The smoke workloads are for harness checks. Candidate categories:
 
@@ -80,7 +111,7 @@ Run matched fresh and prepared configurations in interleaved batches across prov
 
 For each measured release, publish a manifest of runner sizes, software versions, provisioned state, date, repeat count, provider credits, and methods. Capture GitHub job timestamps and failed/unavailable jobs outside the work process, then reconcile those records with uploaded attempts. Include job pickup through first-test start in setup, even if some provisioning happened before the harness process ran. Publish the raw attempts alongside comparison outputs. Per-run billed cost should include failures, billing granularity, and stated plan and preparation allocations. Report p95 only with a repeat count that supports it.
 
-Billing collection and measured-data publishing still need to be wired. Paid subscriptions, cloud infrastructure, and provider accounts are managed separately from this repo. Before onboarding, confirm each provider permits public benchmarking and document any supplied credits or special configuration.
+Billing collection and automatic publication still need to be wired. Paid subscriptions, cloud infrastructure, and provider accounts are managed separately from this repo. Before onboarding, confirm each provider permits public benchmarking and document any supplied credits or special configuration.
 
 ## References and licensing
 

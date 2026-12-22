@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An open benchmark for CI runners and sandboxes, by test workload.">
+  <title>CI Bench — Compare CI runners by workload</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#benchmark">Skip to benchmark</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="./" class="brand" aria-label="CI Bench home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>CI Bench</a>
+      <nav aria-label="Main navigation">
+        <a class="active" href="./">Benchmarks</a><a href="#methodology">Methodology</a><a href="#data">Open data <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main><p class="wrap">Archive · Third-party results and synthetic examples. <a href="./">View current CI Bench measurements →</a></p>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> OPEN CI RUNNER BENCHMARK</p>
+          <h1>Which runner fits<br class="desktop-break"> your tests?</h1>
+          <p class="intro">Compare CI runners and sandboxes by workload. See how long you spend waiting for a runner, setting up the environment, and running the tests.</p>
+        </div>
+        <aside class="hero-card" aria-labelledby="phases-title">
+          <div class="hero-card-top"><span class="eyebrow" id="phases-title">ANATOMY OF A TEST RUN</span><span class="diagram-icon" aria-hidden="true">⤢</span></div>
+          <div class="phase-diagram" aria-hidden="true"><span class="queue"></span><span class="setup"></span><span class="tests"></span></div>
+          <div class="phase-labels" aria-hidden="true"><span>Queue</span><span>Setup</span><span>Tests</span></div>
+          <p>Different tests favor different runners. The best fit depends on what you run and what needs to be set up first.</p>
+        </aside>
+      </div>
+    </section>
+    <section class="wrap benchmark" id="benchmark" aria-labelledby="bench-title">
+      <div class="section-head">
+        <div><p class="eyebrow">BENCHMARK EXPLORER</p><h2 id="bench-title">Compare by test type</h2></div>
+        <div id="datasets" class="dataset-switch" aria-label="Result source">
+          <button type="button" data-dataset="published" aria-pressed="true">Published results</button>
+          <button type="button" data-dataset="sample" aria-pressed="false">Sample data</button>
+        </div>
+      </div>
+      <div class="categories" id="categories" aria-label="Test category"></div>
+      <div class="panel">
+        <div class="toolbar">
+          <div class="filters">
+            <label>Workload<select id="workload"></select></label>
+            <label id="environment-filter">Environment<select id="mode"></select></label>
+            <label id="metric-filter">Rank by<select id="metric">
+              <option value="total">End-to-end time</option><option value="setup">Setup time</option><option value="tests">Test execution</option><option value="queue">Queue time</option><option value="cost">Cost per passing run</option><option value="passRate">Pass rate</option>
+            </select></label>
+          </div>
+          <button id="copy" class="secondary" type="button">Copy link <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="chart-head">
+          <div>
+            <h3 id="workload-title"></h3><p id="workload-description"></p>
+            <a id="playwright-mock-link" href="?dataset=sample&amp;category=e2e&amp;workload=setup-heavy-playwright#benchmark" hidden>Preview the four-runner Playwright comparison · Mock timings ↗</a>
+          </div>
+          <div class="legend" id="legend" aria-label="Chart legend"><span><i class="queue"></i>Queue</span><span><i class="setup"></i>Setup</span><span><i class="tests"></i>Tests</span></div>
+        </div>
+        <div class="table-shell" tabindex="0" role="region" aria-label="Runner comparison">
+          <table>
+            <thead><tr id="columns"></tr></thead>
+            <tbody id="results"></tbody>
+          </table>
+        </div>
+        <div class="panel-footer"><span id="sample-note"></span><button class="text-button" type="button" id="download">Download this comparison ↓</button></div>
+        <div class="scenario" id="scenario" hidden>
+          <div><p class="eyebrow">MOCK SCENARIO</p><h3>What each phase includes</h3></div>
+          <div>
+            <dl>
+              <div><dt>Queue</dt><dd>From job submission until an executor picks it up.</dd></div>
+              <div><dt>Setup</dt><dd>From job pickup until the app, database, and Chromium are ready for the first test. That includes restoring or installing dependencies, building or restoring the app, and preparing test state.</dd></div>
+              <div><dt>Tests</dt><dd>From the first Playwright command until the suite exits, including browser startup and test execution.</dd></div>
+            </dl>
+            <p id="scenario-assumptions"></p>
+            <p class="scenario-caveat" id="scenario-caveat"></p>
+          </div>
+        </div>
+        <p id="announcement" class="sr-only" role="status"></p>
+      </div>
+    </section>
+    <section class="wrap reading" id="methodology" aria-labelledby="method-title">
+      <div><p class="eyebrow">METHODOLOGY</p><h2 id="method-title">How runs are measured</h2><p class="section-intro">Compare the same suite, revision, runner class, and environment mode within each result set.</p></div>
+      <div class="notes">
+        <details open><summary>Queue, setup, and tests</summary><p>Queue is time from job creation to pickup. Setup runs from pickup to the first test command, including provisioning or restore when applicable. Tests end when the suite exits. The timing columns show phase medians among passing attempts. End-to-end is the median of per-attempt totals.</p></details>
+        <details><summary>Fresh and prepared environments</summary><p>Fresh runs start without a restored workload environment. Prepared runs may restore an image, cache, or sandbox that already contains part of the setup. The release must declare what is reused, time the restore, and report preparation time and cost alongside the per-run results.</p></details>
+        <details><summary>Cost and reliability</summary><p>Cost per passing run divides total cost, including failed attempts and any preparation allocation, by the number of passes. Pass rate includes failed attempts. Published runs will include pricing assumptions, runner specs, and the sample count for each comparison.</p></details>
+        <details><summary>Who runs the benchmark?</summary><p>Turnstile maintains CI Bench and makes a sandbox that may be included in measured comparisons. Each measured release will disclose provider credits, test configuration, and any vendor-specific optimization. Every entry uses the same test suite and pass criteria.</p></details>
+      </div>
+    </section>
+    <section class="wrap reading data-section" id="data" aria-labelledby="data-title">
+      <div><p class="eyebrow">OPEN DATA</p><h2 id="data-title">Inspect the results</h2></div>
+      <div><p class="section-intro">Published results cite third-party measurements for each workload. Sample data demonstrates phase timing with fictional numbers, including the named runner examples.</p><div class="data-links"><a class="secondary data-link" href="./data/published.json" download>Download published results ↓</a><a class="secondary data-link" href="./data/sample.json" download>Download sample data ↓</a></div></div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span><strong>CI Bench</strong> <span class="footer-separator">/</span> Maintained by Turnstile</span><span class="footer-links"><a href="#methodology">Methodology &amp; disclosure ↗</a><a href="https://github.com/withturnstile/cibench">Source on GitHub ↗</a></span></footer>
+</body>
+</html>

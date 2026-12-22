@@ -12,6 +12,10 @@ on:
           - setup-heavy-playwright
           - project-domain-unit
           - project-api-integration
+      candidate:
+        description: Include the runner configured in the CIBENCH_CANDIDATE repository variable
+        type: boolean
+        default: false
       blacksmith:
         description: Include the Blacksmith 4 vCPU runner
         type: boolean
@@ -32,13 +36,21 @@ jobs:
     steps:
       - id: matrix
         env:
+          INCLUDE_CANDIDATE: ${{ inputs.candidate }}
+          CANDIDATE: ${{ vars.CIBENCH_CANDIDATE }}
           INCLUDE_BLACKSMITH: ${{ inputs.blacksmith }}
           INCLUDE_DEPOT: ${{ inputs.depot }}
           GITHUB_BASELINE_LABEL: ${{ vars.CIBENCH_GITHUB_RUNNER || 'ubuntu-24.04' }}
         run: |
-          runners=$(jq -nc --arg github "$GITHUB_BASELINE_LABEL" \
+          if [[ "$INCLUDE_CANDIDATE" == true && ! "$CANDIDATE" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+            echo "::error::Set CIBENCH_CANDIDATE to one Linux runner label."
+            exit 1
+          fi
+          runners=$(jq -nc --arg candidate "$CANDIDATE" --arg include "$INCLUDE_CANDIDATE" \
+            --arg github "$GITHUB_BASELINE_LABEL" \
             --arg blacksmith "$INCLUDE_BLACKSMITH" --arg depot "$INCLUDE_DEPOT" \
             '[{id: "github", label: $github}]
+              + (if $include == "true" then [{id: "candidate", label: $candidate}] else [] end)
               + (if $blacksmith == "true" then [{id: "blacksmith", label: "blacksmith-4vcpu-ubuntu-2404"}] else [] end)
               + (if $depot == "true" then [{id: "depot", label: "depot-ubuntu-24.04-4"}] else [] end)')
           echo "runners=$runners" >> "$GITHUB_OUTPUT"

@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - index.html
+      - archive.html
       - src/**
       - data/**
       - .github/workflows/pages.yml
@@ -34,7 +35,7 @@ jobs:
       - name: Stage website
         run: |
           mkdir site
-          cp index.html site/
+          cp index.html archive.html site/
           cp -R src data site/
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
         with:

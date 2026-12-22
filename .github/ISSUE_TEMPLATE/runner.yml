@@ -1,0 +1,21 @@
+name: Suggest a runner
+description: Propose a provider or share comparable CI Bench measurements
+title: "[Runner] "
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider and runner label
+      placeholder: Example Cloud, example-ubuntu-24.04-4
+    validations:
+      required: true
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Configuration and setup
+      description: Link setup instructions and public benchmarking terms. Include CPU, RAM, OS, region, caches, any credits and affiliation. Never include credentials.
+  - type: textarea
+    id: results
+    attributes:
+      label: Optional measurements
+      description: Include the fork, commit, GitHub baseline, all job links, reviewed result bundles and failures for five rounds of each suite. Remove secrets and private identifiers first.
