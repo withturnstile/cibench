@@ -11,24 +11,23 @@ concurrency:
 permissions: {}
 
 jobs:
-  measure:
+  round1:
     if: github.repository == 'withturnstile/cibench' && github.ref == 'refs/heads/main'
-    name: ${{ matrix.workload }}-${{ matrix.provider.id }}-${{ matrix.round }}
+    name: &job_name ${{ matrix.workload }}-${{ matrix.provider.id }}-${{ matrix.round }}
     permissions:
       contents: read
     strategy:
       fail-fast: false
-      max-parallel: 6
       matrix:
-        round: [1, 2, 3, 4, 5]
-        workload: [project-domain-unit, project-api-integration, setup-heavy-playwright, app-cold, app-cached]
-        provider:
+        round: [1]
+        workload: &workloads [project-domain-unit, project-api-integration, setup-heavy-playwright, app-cold, app-cached]
+        provider: &providers
           - {id: github, label: ubuntu-24.04}
           - {id: depot, label: depot-ubuntu-24.04-4}
           - {id: blacksmith, label: blacksmith-4vcpu-ubuntu-2404}
     runs-on: ${{ matrix.provider.label }}
     timeout-minutes: 12
-    steps:
+    steps: &measure
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
@@ -42,8 +41,68 @@ jobs:
           retention-days: 14
           overwrite: true
 
+  round2:
+    needs: round1
+    name: *job_name
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        round: [2]
+        workload: *workloads
+        provider: *providers
+    runs-on: ${{ matrix.provider.label }}
+    timeout-minutes: 12
+    steps: *measure
+
+  round3:
+    needs: round2
+    name: *job_name
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        round: [3]
+        workload: *workloads
+        provider: *providers
+    runs-on: ${{ matrix.provider.label }}
+    timeout-minutes: 12
+    steps: *measure
+
+  round4:
+    needs: round3
+    name: *job_name
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        round: [4]
+        workload: *workloads
+        provider: *providers
+    runs-on: ${{ matrix.provider.label }}
+    timeout-minutes: 12
+    steps: *measure
+
+  round5:
+    needs: round4
+    name: *job_name
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        round: [5]
+        workload: *workloads
+        provider: *providers
+    runs-on: ${{ matrix.provider.label }}
+    timeout-minutes: 12
+    steps: *measure
+
   record:
-    needs: measure
+    needs: round5
     runs-on: ubuntu-24.04
     permissions:
       actions: read
