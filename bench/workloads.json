@@ -159,5 +159,23 @@
         "bench/setup-heavy"
       ]
     ]
+  },
+  "python-upstream": {
+    "category": "unit",
+    "timeoutSeconds": 360,
+    "setup": [
+      [
+        "python3",
+        "bench/python_suite.py",
+        "setup"
+      ]
+    ],
+    "test": [
+      [
+        "python3",
+        "bench/python_suite.py",
+        "test"
+      ]
+    ]
   }
 }

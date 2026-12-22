@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         round: [1]
-        workload: &workloads [project-domain-unit, project-api-integration, setup-heavy-playwright, app-cold, app-cached]
+        workload: &workloads [project-domain-unit, project-api-integration, setup-heavy-playwright, app-cold, app-cached, python-upstream]
         provider: &providers
           - {id: github, label: ubuntu-24.04}
           - {id: depot, label: depot-ubuntu-24.04-4}
@@ -31,6 +31,10 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - if: matrix.workload == 'python-upstream'
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.10'
       - run: python3 bench/run.py "${{ matrix.workload }}" --runner "${{ matrix.provider.id }}"
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -43,6 +47,7 @@ jobs:
 
   round2:
     needs: round1
+    if: "!cancelled() && needs.round1.result != 'skipped'"
     name: *job_name
     permissions:
       contents: read
@@ -58,6 +63,7 @@ jobs:
 
   round3:
     needs: round2
+    if: "!cancelled() && needs.round2.result != 'skipped'"
     name: *job_name
     permissions:
       contents: read
@@ -73,6 +79,7 @@ jobs:
 
   round4:
     needs: round3
+    if: "!cancelled() && needs.round3.result != 'skipped'"
     name: *job_name
     permissions:
       contents: read
@@ -88,6 +95,7 @@ jobs:
 
   round5:
     needs: round4
+    if: "!cancelled() && needs.round4.result != 'skipped'"
     name: *job_name
     permissions:
       contents: read
@@ -103,6 +111,7 @@ jobs:
 
   record:
     needs: round5
+    if: "!cancelled() && needs.round5.result != 'skipped'"
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -133,6 +142,7 @@ jobs:
 
   publish:
     needs: record
+    if: "!cancelled() && needs.record.result == 'success'"
     permissions:
       contents: read
       actions: read

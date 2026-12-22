@@ -35,7 +35,7 @@ def main():
     workload = specs[args.workload]
     env = {**os.environ, "CIBENCH_MODE": args.mode}
     fixture_workloads = {"setup-heavy-playwright", "project-api-integration"}
-    fixture = tempfile.TemporaryDirectory(prefix="cibench-") if args.workload in fixture_workloads else None
+    fixture = tempfile.TemporaryDirectory(prefix="cibench-") if args.workload in fixture_workloads | {"python-upstream"} else None
     if fixture:
         env["CIBENCH_FIXTURE_STATE"] = fixture.name
 
@@ -79,7 +79,8 @@ def main():
             workspace = Path(fixture.name)
             fixture_metadata = workspace / "fixture.json"
             record["requestedMode"] = record["mode"]
-            record["mode"] = None
+            if args.workload in fixture_workloads:
+                record["mode"] = None
             if fixture_metadata.exists():
                 metadata = json.loads(fixture_metadata.read_text())
                 record["preparedHit"] = metadata["preparedHit"]
