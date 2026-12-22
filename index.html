@@ -121,6 +121,19 @@
             >
           </details>
           <details>
+            <summary>What do the larger Django suites cover?</summary>
+            <p>Both workloads use the same verified <a href="https://pypi.org/project/Django/5.2.20/">Django 5.2.20 release</a>
+              with Python 3.12.10. The integration job runs nine of
+              <a href="https://github.com/django/django/tree/5.2.20/tests">Django’s upstream test modules</a> on
+              in-memory SQLite using two processes. The timed command creates the test databases and exercises
+              queries, relationships, updates, aggregation, transactions and admin views.
+              The 1,618 discovered tests include backend-specific skips and expected failures.</p>
+            <p>CI Bench’s <a href="https://github.com/withturnstile/cibench/blob/main/bench/django-admin/admin.spec.mjs">46 Playwright scenarios</a>
+              run against Django’s built-in admin. Setup installs Chromium, migrates a new SQLite database,
+              creates 2,500 member accounts, two staff accounts and 220 groups, then starts a local server.
+              Each test opens a fresh browser context. Two workers run with retries disabled.</p>
+          </details>
+          <details>
             <summary>Where do the timings come from?</summary>
             <p>
               The <a href="https://github.com/withturnstile/cibench/actions/workflows/daily.yml">daily workflow</a>

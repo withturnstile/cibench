@@ -6,7 +6,7 @@ import json
 import os
 
 WORKLOADS = ('project-domain-unit', 'project-api-integration', 'setup-heavy-playwright',
-             'app-cold', 'app-cached', 'python-upstream')
+             'app-cold', 'app-cached', 'python-upstream', 'django-integration', 'django-playwright')
 LABELS = {r['id']: r['label'] for r in json.loads(Path('data/published.json').read_text())['runners']
           if r['id'] in ('github', 'blacksmith', 'depot')}
 ROUNDS = range(1, 6)

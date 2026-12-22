@@ -177,5 +177,41 @@
         "test"
       ]
     ]
+  },
+  "django-integration": {
+    "category": "integration",
+    "timeoutSeconds": 450,
+    "setup": [
+      [
+        "python3",
+        "bench/django-admin/fixture.py",
+        "setup"
+      ]
+    ],
+    "test": [
+      [
+        "python3",
+        "bench/django-admin/fixture.py",
+        "integration"
+      ]
+    ]
+  },
+  "django-playwright": {
+    "category": "e2e",
+    "timeoutSeconds": 450,
+    "setup": [
+      [
+        "python3",
+        "bench/django-admin/fixture.py",
+        "setup-browser"
+      ]
+    ],
+    "test": [
+      [
+        "python3",
+        "bench/django-admin/fixture.py",
+        "browser"
+      ]
+    ]
   }
 }

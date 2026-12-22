@@ -6,7 +6,9 @@ import { dateLabel, distribution, seriesFor, time, trend } from './history.mjs';
 const $ = (id) => document.getElementById(id);
 const suites = [
   ['unit', 'Unit tests', 'project-domain-unit', 'Node.js · Project validation'],
+  ['integration', 'Integration tests', 'django-integration', 'Django · ORM and admin views'],
   ['integration', 'Integration tests', 'project-api-integration', 'PostgreSQL · API integration'],
+  ['e2e', 'Browser E2E', 'django-playwright', 'Django admin · Playwright'],
   ['e2e', 'Browser E2E', 'setup-heavy-playwright', 'Playwright · Chromium'],
   ['container', 'Docker builds', 'app-cold', 'CI Bench · Cold build'],
   ['container', 'Docker builds', 'app-cached', 'CI Bench · Cached rebuild'],
@@ -16,6 +18,10 @@ const suites = [
   ['unit', 'Unit tests', 'vitest', 'Zod · Vitest'],
 ];
 const descriptions = {
+  'django-integration':
+    '1,618 tests across nine Django 5.2.20 modules. Two processes run database queries, joins, transactions and admin views against SQLite.',
+  'django-playwright':
+    '46 browser scenarios against Django 5.2.20 admin. Two Chromium workers exercise sign-in, read-only access, filters, profile edits, permissions and audit history.',
   'python-upstream':
     'Run the upstream Click 8.1.8 and Packaging 24.2 pytest suites on Python 3.12.10. Setup verifies source archives and installs locked dependencies in a fresh environment.',
   'project-domain-unit':
@@ -191,7 +197,9 @@ function start(days, published) {
     $('rank').hidden = !!external;
     $('description').textContent = external?.description || descriptions[id];
     const dailySuite = available.find((s) => s[0] === category && descriptions[s[2]]);
-    $('daily-link').hidden = !external || !dailySuite;
+    const larger = dailySuite?.[2].startsWith('django-') && dailySuite !== suite;
+    $('daily-link').hidden = !dailySuite || (!external && !larger);
+    $('daily-link').textContent = larger ? 'Compare the larger Django suite →' : 'View daily CI Bench results →';
     $('daily-link').onclick = () => {
       suite = dailySuite;
       render();
@@ -267,8 +275,16 @@ function start(days, published) {
     $('benchmark').scrollIntoView();
   };
   const measured = available.filter((s) => descriptions[s[2]]);
-  const matrixLabel = (s) =>
-    s[2] === 'python-upstream' ? 'Python suites' : s[2].startsWith('app-') ? s[3].split(' · ')[1] : s[1];
+  const matrixNames = {
+    'python-upstream': 'Python suites',
+    'django-integration': 'Django ORM',
+    'django-playwright': 'Django E2E',
+    'project-api-integration': 'API',
+    'setup-heavy-playwright': 'App E2E',
+    'app-cold': 'Cold build',
+    'app-cached': 'Rebuild',
+  };
+  const matrixLabel = s => matrixNames[s[2]] ?? s[1];
 
   $('matrix').innerHTML = `<table><thead><tr><th>Runner / Linux x64</th>${measured
     .map((s) => `<th>${matrixLabel(s)}</th>`)

@@ -35,7 +35,8 @@ def main():
     workload = specs[args.workload]
     env = {**os.environ, "CIBENCH_MODE": args.mode}
     fixture_workloads = {"setup-heavy-playwright", "project-api-integration"}
-    fixture = tempfile.TemporaryDirectory(prefix="cibench-") if args.workload in fixture_workloads | {"python-upstream"} else None
+    isolated = fixture_workloads | {"python-upstream", "django-integration", "django-playwright"}
+    fixture = tempfile.TemporaryDirectory(prefix="cibench-") if args.workload in isolated else None
     if fixture:
         env["CIBENCH_FIXTURE_STATE"] = fixture.name
 

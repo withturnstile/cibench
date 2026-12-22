@@ -25,7 +25,7 @@ class DailyTests(unittest.TestCase):
                 (directory / job / 'bench-result.json').write_text(json.dumps(row))
             args = (directory, 'abcdef', '1', '1')
             result = snapshot(jobs, *args)
-            self.assertEqual(len(result['rows']), 90)
+            self.assertEqual(len(result['rows']), 120)
             self.assertEqual(result['rows'][0]['jobSeconds'], 9)
             first = result['rows'][0]
             self.assertEqual((first['queue'], first['setup'], first['tests']), (2000, 2500, 124))

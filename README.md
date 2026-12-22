@@ -18,15 +18,29 @@ Open [the local explorer](http://127.0.0.1:4173/). Use the test type and workloa
 
 ## Daily measurements
 
-[Daily CI benchmarks](.github/workflows/daily.yml) runs at 05:17 UTC on the upstream main branch. Each of five sequential rounds starts 18 Linux x64 jobs, one per provider and workload. This is **90 benchmark jobs a day**, including 30 each on Depot and Blacksmith. Provider usage can be billable. Failures and timeouts are recorded and the remaining rounds continue. Run all jobs again from Actions or start a fresh dispatch with `gh workflow run daily.yml --ref main`. A partial rerun cannot establish a matched snapshot.
+[Daily CI benchmarks](.github/workflows/daily.yml) runs at 05:17 UTC on the upstream main branch. Each of five sequential rounds starts 24 Linux x64 jobs, one per provider and workload. This is **120 benchmark jobs a day**, including 40 each on Depot and Blacksmith. Provider usage can be billable. Failures and timeouts are recorded and the remaining rounds continue. Run all jobs again from Actions or start a fresh dispatch with `gh workflow run daily.yml --ref main`. A partial rerun cannot establish a matched snapshot.
 
-The three test fixtures are joined by two builds of the [CI Bench image](bench/Dockerfile). Cold builds use Docker's --no-cache flag. The base image may be local. Cached runs first build the same image, change a source comment and rebuild using the local cache. The first build and edit count as setup. Compare build execution to isolate the second build. Zod and Plausible results remain separately labeled third-party snapshots.
+The six test workloads are joined by two builds of the [CI Bench image](bench/Dockerfile). Cold builds use Docker's --no-cache flag. The base image may be local. Cached runs first build the same image, change a source comment and rebuild using the local cache. The first build and edit count as setup. Compare build execution to isolate the second build. Zod and Plausible results remain separately labeled third-party snapshots.
 
 [The collector](bench/daily.py) joins GitHub job timestamps with the harness artifacts. Queue covers job creation to pickup, setup covers pickup to command start, and execution is the monotonic command duration. Phase times are milliseconds. jobSeconds covers pickup through completion in whole seconds. Five samples support a median and observed range. Job times have one-second resolution and reflect any provider concurrency limits. Only complete matrices contribute to the report. Individual failures and timeouts count against the workflow pass rate. Cancelled workflows are excluded.
 
-Within the daily workflow, only the collector has repository write access. It requires 90 matching job records and validates the machine size and harness metadata for passing jobs. It replaces a same-day snapshot or appends a new day to [benchmark-history](https://github.com/withturnstile/cibench/tree/benchmark-history), retaining 30 recorded dates in history.json and older data in Git. The workflow calls Pages directly after pushing. Ordinary Pages builds also load that branch, so a design change preserves new results. If deployment fails after the data commit, rerun Publish website without spending more runner minutes.
+Within the daily workflow, only the collector has repository write access. It requires 120 matching job records and validates the machine size and harness metadata for passing jobs. It replaces a same-day snapshot or appends a new day to [benchmark-history](https://github.com/withturnstile/cibench/tree/benchmark-history), retaining 30 recorded dates in history.json and older data in Git. The workflow calls Pages directly after pushing. Ordinary Pages builds also load that branch, so a design change preserves new results. If deployment fails after the data commit, rerun Publish website without spending more runner minutes.
 
 Local development uses [two real snapshots](data/history.json), the [December 17 baseline](https://github.com/withturnstile/cibench/blob/b78d887/data/measured-raw.json) and the [first 90-job run](https://github.com/withturnstile/cibench/actions/runs/51136994727). Earlier log estimates in data/attempts.json are retained for audit only. To preview live data, stage the site as in pages.yml with history/history.json checked out from benchmark-history. Run `python3 -m unittest bench.test_daily` and `node --test bench/explorer.test.mjs` before publishing.
+
+## Django integration and browser benchmarks
+
+Both suites use a fresh virtual environment, the same hash-verified [Django 5.2.20 source distribution](https://pypi.org/project/Django/5.2.20/) and pinned dependencies. Use Python 3.12 with venv support (3.12.10 in Actions). The browser suite also needs Node.js, npm and Chromium system libraries.
+
+```sh
+python3 bench/run.py django-integration --output /tmp/django-integration.json
+python3 bench/run.py django-playwright --output /tmp/django-playwright.json
+```
+
+- **Integration** uses Django’s own test runner with two processes and in-memory SQLite. The [module list](bench/django-admin/fixture.py) covers queries, aggregation, expressions, prefetch and select-related loading, many-to-many relationships, transactions, updates and admin views. Test database creation is inside the timed test command. Django discovers 1,618 cases, including skips and expected failures. The original three-test PGlite workload remains available as a separate comparison.
+- **Browser E2E** runs [46 CI Bench scenarios](bench/django-admin/admin.spec.mjs) against the stock Django admin. Setup installs Playwright 1.57.0 and its Chromium shell, migrates SQLite, seeds 2,500 members, two staff users and 220 groups, and waits for a loopback server. Execution covers login, permissions, search, pagination, sorting, filters, profile changes, audit trails, group creation and deletion, and validation. Each scenario gets a fresh browser context. Two workers share the disposable database and use distinct edit targets. Retries are disabled. For a local smoke test only, set `CIBENCH_LOCAL_CHROMIUM` to an installed Chromium executable. Actions ignores this override.
+
+Both workloads also appear in the manual Setup-heavy Playwright benchmark workflow. Use the workload picker to compare each against the smaller fixture. Each workload has its own history, timings, pass rate and cost estimates.
 
 ## Upstream tests and cost estimates
 
