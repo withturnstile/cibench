@@ -9,6 +9,7 @@ on:
       - src/**
       - data/**
       - .github/workflows/pages.yml
+  workflow_call:
   workflow_dispatch:
 
 permissions: {}
@@ -32,11 +33,18 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          ref: main
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: benchmark-history
+          path: history
       - name: Stage website
         run: |
           mkdir site
           cp index.html archive.html site/
           cp -R src data site/
+          cp history/history.json site/data/
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
         with:
           path: site

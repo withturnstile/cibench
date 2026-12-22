@@ -116,5 +116,48 @@
         "test-api"
       ]
     ]
+  },
+  "app-cold": {
+    "category": "container",
+    "timeoutSeconds": 300,
+    "setup": [],
+    "test": [
+      [
+        "docker",
+        "build",
+        "-f",
+        "bench/Dockerfile",
+        "--no-cache",
+        "bench/setup-heavy"
+      ]
+    ]
+  },
+  "app-cached": {
+    "category": "container",
+    "timeoutSeconds": 300,
+    "setup": [
+      [
+        "docker",
+        "build",
+        "-f",
+        "bench/Dockerfile",
+        "--no-cache",
+        "bench/setup-heavy"
+      ],
+      [
+        "python3",
+        "-c",
+        "import time\nwith open('bench/setup-heavy/client.mjs', 'a') as f:\n    f.write(f'\\n// rebuild {time.time_ns()}\\n')"
+      ]
+    ],
+    "test": [
+      [
+        "docker",
+        "build",
+        "-f",
+        "bench/Dockerfile",
+        "bench/setup-heavy"
+      ]
+    ]
   }
 }
