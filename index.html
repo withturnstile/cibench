@@ -67,13 +67,26 @@
         </div>
         <div id="status" role="status" class="sr-only"></div>
       </div>
+      <section id="economics" hidden>
+        <div class="section-head">
+          <div><p class="eyebrow" id="scope"></p><h2>Cost and reliability</h2></div>
+          <div class="filters"><label>GitHub pricing
+            <select id="plan"><option value="public">Public repo · free</option><option value="paid">Paid 4 vCPU equivalent</option></select>
+          </label></div>
+        </div>
+        <div class="panel">
+          <div class="table-shell" id="cost-table" tabindex="0" role="region" aria-label="Estimated costs and pass rates"></div>
+          <div class="panel-footer"><span>USD estimates include failed jobs. Rolling rates cover up to 30 recorded dates through the selected date.</span>
+            <a href="#pricing">Pricing assumptions</a></div>
+        </div>
+      </section>
       <section id="insights">
         <div class="section-head">
           <div><p class="eyebrow">Performance history</p><h2 id="trend-title"></h2></div>
           <a id="revision"></a>
         </div>
         <div class="panel" id="spread"></div>
-        <p class="history-note">Each bar shows the median of five attempts. The chart covers up to 30 successful dates. Select a date to inspect the runs above.</p>
+        <p class="history-note">Each bar shows the median of passing jobs across five attempts. The chart covers up to 30 recorded dates. Select a date to inspect the runs above.</p>
         <div class="table-shell panel" id="trend" tabindex="0" role="region" aria-label="Historical medians"></div>
       </section>
     </section>
@@ -92,7 +105,10 @@
           <details open>
             <summary>What runs in each suite?</summary>
             <p>
-              Unit tests check project names and search patterns in Node.js. Integration tests exercise HTTP
+              Unit tests check project names and search patterns in Node.js. A separate Python workload runs
+              the upstream <a href="https://pypi.org/project/click/8.1.8/">Click</a> and
+              <a href="https://pypi.org/project/packaging/24.2/">Packaging</a> test suites sequentially.
+              Each job checks both source archives and runs pytest in a clean environment. Integration tests exercise HTTP
               requests against 50,000 seeded records in PGlite, an in-process PostgreSQL database. Browser
               tests build the app and run two Playwright scenarios in Chromium with two workers.
               Docker builds install locked dependencies and bundle the same app on Node 22.16.0. The cold
@@ -100,7 +116,7 @@
               Choose build execution to exclude that preparation.
             </p>
             <a
-              href="https://github.com/withturnstile/cibench/tree/992cbcf3dc9ee880a8fe2e8fe3456d3dce4d2da9/bench"
+              href="https://github.com/withturnstile/cibench/tree/main/bench"
               >Inspect the fixtures ↗</a
             >
           </details>
@@ -109,8 +125,10 @@
             <p>
               The <a href="https://github.com/withturnstile/cibench/actions/workflows/daily.yml">daily workflow</a>
               is scheduled for 05:17 UTC. Each of five rounds requests the workloads on all three Linux x64
-              providers. We publish complete, passing sets only. If a day fails or is delayed, the last successful
-              results stay visible. Missing days are omitted. These figures cannot establish reliability.
+              providers. We include failures and timeouts in pass rates. A job can fail because of
+              the application, setup, infrastructure or artifact handling. The pass rate measures this
+              workflow, not provider uptime. Cancelled or incomplete matrices are excluded.
+              The previous snapshot remains visible until a complete one arrives.
             </p>
             <p>
               Queue runs from GitHub job creation to pickup, including any capacity limits. Setup runs from
@@ -125,9 +143,26 @@
             <summary>How are runners ranked?</summary>
             <p>
               Lower times rank first. Total is the median of individual totals. The stacked bar shows the
-              phases of the middle run by total time. Selecting a phase ranks by its own median across all
-              five runs. Relative change uses GitHub Actions as the baseline. Ties share a rank.
+              phases of the middle passing run by total time. With an even count, we average
+              the two middle runs. Each phase ranks by its own median. A runner with no passes has no rank. Relative change uses GitHub Actions as the baseline. Ties share a rank.
             </p>
+          </details>
+          <details id="pricing">
+            <summary>How are costs and pass rates calculated?</summary>
+            <p>We round each job from GitHub pickup through completion, including cleanup and uploads.
+              Queue time is excluded. We add the estimated cost of all jobs, including failures and timeouts,
+              then divide by the number of passes. The 1,000-pass projection assumes the same mix of results.
+              A dash means a missing duration or no passing job.</p>
+            <p>The <a href="https://github.com/lockyer-labs/runnersbench/blob/c29efb236a957c58493d851af6ecbc636c81e7cf/providers.json">RunnersBench rate snapshot</a>
+              lists <a href="https://depot.dev/docs/github-actions/runner-types">Depot</a> at $0.012/minute
+              by the second and <a href="https://www.blacksmith.sh/pricing">Blacksmith</a> at $0.008/minute
+              rounded up by the minute. This public repository uses free standard
+              <a href="https://docs.github.com/en/billing/reference/actions-runner-pricing">GitHub runners</a>.
+              The paid comparison models a larger 4-vCPU runner at $0.012 per started minute.</p>
+            <p>These estimates exclude subscriptions, included minutes, credits, storage and negotiated rates.
+              Pass rate divides successful jobs by completed attempts. Daily figures include repeat dispatches
+              on that date. Timing charts use the most recent dispatch. Rolling figures exclude legacy
+              snapshots that only retained successes.</p>
           </details>
           <details>
             <summary>How do external workloads differ?</summary>
@@ -140,9 +175,7 @@
           <details>
             <summary>Who maintains CI Bench?</summary>
             <p>
-              Turnstile maintains this open-source project. Its runner is coming soon and has no ranking. The
-              current snapshot measures speed only. It contains no billing data or information about provider
-              credits.
+              Turnstile maintains this open-source project. Its runner is coming soon and has no ranking. The cost model uses public rates. We do not have provider invoices.
             </p>
           </details>
         </div>
@@ -190,7 +223,7 @@
           <h2>Verify the results</h2>
         </div>
         <div class="links">
-          <a href="./data/history.json" download>Last 30 successful dates · JSON (ms) ↓</a><a href="https://github.com/withturnstile/cibench/tree/benchmark-history">Full history on GitHub ↗</a
+          <a href="./data/history.json" download>Last 30 recorded dates · JSON (ms) ↓</a><a href="https://github.com/withturnstile/cibench/tree/benchmark-history">Full history on GitHub ↗</a
           ><a href="./data/published.json" download>External results · JSON ↓</a
           ><a href="./archive.html">Explore external comparisons and synthetic examples →</a
           ><a href="https://github.com/withturnstile/cibench">Source and reproduction guide ↗</a>

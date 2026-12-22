@@ -127,3 +127,22 @@ li p, .reading a { font-size: 14px; }
   #trend th, #trend td { white-space: normal; font-size: 10px; padding: 9px 4px; }
   #trend .text-button { font-size: 11px; }
 }
+#economics { margin-top: 36px; }
+#economics h2 { font-size: clamp(23px, 3vw, 32px); }
+#economics .section-head { flex-wrap: wrap; }
+#cost-table code { display: block; margin-top: 3px; font-weight: 400; }
+#cost-table thead th { width: auto; border: 0; }
+#cost-table tbody tr:first-child { background: transparent; }
+#cost-table td { font-size: 12px; }
+#economics .panel-footer a { white-space: nowrap; }
+#pricing:target { background: var(--card); }
+#chart .track { font: 11px var(--mono); color: var(--muted); }
+@media (max-width: 830px) {
+  #cost-table table, #cost-table tbody { display: block; min-width: 0; }
+  #cost-table thead { display: none; }
+  #cost-table tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; }
+  #cost-table tr + tr { border-top: 1px solid var(--line); }
+  #cost-table th { grid-column: 1/-1; }
+  #cost-table td, #cost-table th { border: 0; padding: 5px 0; white-space: normal; }
+  #cost-table td::before { content: attr(data-label); display: block; font: 11px var(--mono); color: var(--muted); }
+}

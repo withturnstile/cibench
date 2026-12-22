@@ -1,6 +1,7 @@
 import { summarize } from './results.mjs';
 
-export const time = (ms) => (ms < 1000 ? ms + ' ms' : (Math.round(ms / 10) / 100).toFixed(2) + ' s');
+export const time = (ms) =>
+  ms == null ? '—' : ms < 1000 ? ms + ' ms' : (Math.round(ms / 10) / 100).toFixed(2) + ' s';
 export const dateLabel = (date) =>
   new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', {
     month: 'short',
@@ -20,10 +21,11 @@ export function seriesFor(history, workload, runners, metric) {
 export function distribution(rows, metric, label, previous) {
   return rows
     .map(({ runner, attempts, value }) => {
-      const times = attempts.map((a) => a[metric]);
+      const times = attempts.filter((a) => a.total != null).map((a) => a[metric]);
+      if (!times.length) return `<div><strong>${runner.name}</strong><span>No passing jobs</span></div>`;
       const min = Math.min(...times);
       const max = Math.max(...times);
-      const last = previous?.results.find(r => r.runner.id === runner.id);
+      const last = previous?.results.find((r) => r.runner.id === runner.id && r.value != null);
       const delta = last ? value - last.value : 0;
       const diff = delta ? time(Math.abs(delta)) + (delta > 0 ? ' slower' : ' faster') : 'Unchanged';
       return `<div><strong>${runner.name}</strong>

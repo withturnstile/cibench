@@ -43,6 +43,13 @@ class DailyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 snapshot(jobs, *args)
 
+    def test_repeat_preserves_failed_jobs(self):
+        first = dict(date='2026-01-01', attempt='1', run='1', rows=[{'status': 'failure'}])
+        second = dict(date='2026-01-01', attempt='1', run='2', rows=[{'status': 'success'}])
+        result = update([first], second)
+        self.assertEqual(result[0]['earlier'], first['rows'])
+        self.assertEqual(update(result, second), result)
+
     def test_rolling_history(self):
         days = [{'date': f'2026-01-{n:02}'} for n in range(1, 31)]
         newest = {'date': '2026-01-31', 'run': '2'}

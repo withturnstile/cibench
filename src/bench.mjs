@@ -1,3 +1,4 @@
+import { comparison, jobCost, usd } from './economics.mjs';
 import { phases, summarize } from './results.mjs';
 
 import { dateLabel, distribution, seriesFor, time, trend } from './history.mjs';
@@ -11,9 +12,12 @@ const suites = [
   ['container', 'Docker builds', 'app-cached', 'CI Bench · Cached rebuild'],
   ['container', 'Docker builds', 'container-cold', 'Plausible · Cold build'],
   ['container', 'Docker builds', 'container-cached', 'Plausible · Cached rebuild'],
+  ['unit', 'Unit tests', 'python-upstream', 'Python · Click + Packaging'],
   ['unit', 'Unit tests', 'vitest', 'Zod · Vitest'],
 ];
 const descriptions = {
+  'python-upstream':
+    'Run the upstream Click 8.1.8 and Packaging 24.2 pytest suites on Python 3.12.10. Setup verifies source archives and installs locked dependencies in a fresh environment.',
   'project-domain-unit':
     'Two Node.js tests validate project names and search patterns. No dependency install.',
   'project-api-integration': 'Three HTTP tests exercise a PostgreSQL API with 50,000 seeded records.',
@@ -26,6 +30,7 @@ const descriptions = {
 };
 const labels = { queue: 'Queue', setup: 'Setup', tests: 'Tests', total: 'Total time' };
 const params = new URLSearchParams(location.search);
+if (params.get('plan') === 'paid') $('plan').value = 'paid';
 if (['published', 'sample'].includes(params.get('dataset'))) {
   location.replace('./archive.html' + location.search + location.hash);
 }
@@ -39,11 +44,13 @@ function detail(row) {
   return `<div class="detail"><code>${row.runner.label}</code>
     ${
       row.attempts
-        ? `<table><thead><tr><th>Job</th><th>Queue</th><th>Setup</th><th>${labels.tests}</th><th>Total</th></tr></thead>
+        ? `<table><thead><tr><th>Job</th><th>Queue</th><th>Setup</th><th>${labels.tests}</th><th>Total</th><th>Job result</th><th>Allocated</th><th>Est. cost</th></tr></thead>
     <tbody>${row.attempts
       .map(
         (a, i) => `<tr><td><a href="${a.job}">#${i + 1} ↗</a></td>
-    ${[...phases, 'total'].map((k) => `<td>${time(a[k])}</td>`).join('')}</tr>`,
+    ${[...phases, 'total'].map((k) => `<td>${time(a[k])}</td>`).join('')}
+    <td>${a.status ?? 'Passed'}</td><td>${a.jobSeconds ? a.jobSeconds + ' s' : '—'}</td>
+    <td>${usd(jobCost(a, $('plan').value))}</td></tr>`,
       )
       .join('')}</tbody></table>`
         : `<p>${row.source.note} · <a href="${row.source.raw}">Original run ↗</a></p>`
@@ -51,7 +58,7 @@ function detail(row) {
 }
 
 function chart(rows, metric) {
-  const max = Math.max(1, rows.at(-1).value);
+  const max = Math.max(1, ...rows.map((r) => r.value ?? 0));
   const base = rows.find((row) => row.runner.id === 'github').value;
   const keys = rows[0].attempts && metric === 'total' ? phases : [metric];
   $('chart').innerHTML =
@@ -62,10 +69,16 @@ function chart(rows, metric) {
         const rank = rows.findIndex((x) => x.value === value) + 1;
         const change = base ? (value / base - 1) * 100 : 0;
         const relative =
-          runner.id === 'github' ? 'Baseline' : !base ? '—' : `${change > 0 ? '+' : ''}${change.toFixed(1)}%`;
+          value === null
+            ? '—'
+            : runner.id === 'github'
+              ? 'Baseline'
+              : !base
+                ? '—'
+                : `${change > 0 ? '+' : ''}${change.toFixed(1)}%`;
         return `<details data-runner="${runner.id}"><summary class="grid">
-        <span class="name"><span class="rank">${String(rank).padStart(2, '0')}</span>${runner.name}<span class="runner-profile">${runner.profile}</span></span>
-        <span class="track">${keys.map((k) => `<span class="${k}" style="width:${(middle[k] / max) * 100}%" title="${labels[k]} · ${time(middle[k])}"><span class="sr-only">${labels[k]} ${time(middle[k])}</span></span>`).join('')}</span>
+        <span class="name"><span class="rank">${value === null ? '—' : String(rank).padStart(2, '0')}</span>${runner.name}<span class="runner-profile">${runner.profile}</span></span>
+        <span class="track">${!middle ? 'No passing jobs' : keys.map((k) => `<span class="${k}" style="width:${(middle[k] / max) * 100}%" title="${labels[k]} · ${time(middle[k])}"><span class="sr-only">${labels[k]} ${time(middle[k])}</span></span>`).join('')}</span>
         <b class="metric-value">${time(value)}</b><span class="relative"><span class="sr-only">Compared to GitHub Actions </span><span class="${change < 0 ? 'less' : change > 0 ? 'more' : ''}">${relative}</span></span><span class="arrow" aria-hidden="true">›</span>
       </summary>${detail(row)}</details>`;
       })
@@ -74,7 +87,7 @@ function chart(rows, metric) {
     keys.map((k) => `<span><i class="${k}"></i>${labels[k]}</span>`).join('') +
     '<span>Lower is better</span>';
   $('summary').textContent = rows[0].attempts
-    ? 'Harness measurements · Expand a runner to inspect five attempts.'
+    ? 'Passing times · Expand a runner to inspect all five job results.'
     : 'Command times from RunnersBench · Queue and provisioning excluded.';
 }
 
@@ -92,6 +105,10 @@ function download(rows, metric, date) {
       'setup_ms',
       'execution_ms',
       'total_ms',
+      'result',
+      'job_seconds',
+      'github_pricing',
+      'estimated_job_usd',
     ],
   ];
   for (const row of rows) {
@@ -108,6 +125,10 @@ function download(rows, metric, date) {
         a.setup,
         a.tests,
         a.total,
+        a.status,
+        a.jobSeconds,
+        a.status ? $('plan').value : '',
+        jobCost(a, $('plan').value),
       ]);
     }
   }
@@ -169,13 +190,13 @@ function start(days, published) {
     const metric = $('metric').value;
     $('rank').hidden = !!external;
     $('description').textContent = external?.description || descriptions[id];
-    const dailySuite = available.find(s => s[0] === category && descriptions[s[2]]);
+    const dailySuite = available.find((s) => s[0] === category && descriptions[s[2]]);
     $('daily-link').hidden = !external || !dailySuite;
     $('daily-link').onclick = () => {
       suite = dailySuite;
       render();
     };
-    $('day-filter').hidden = $('insights').hidden = !!external;
+    $('day-filter').hidden = $('insights').hidden = $('economics').hidden = !!external;
     labels.tests = category === 'container' ? 'Build' : 'Tests';
     $('metric').querySelector('[value=tests]').textContent =
       category === 'container' ? 'Build execution' : 'Test execution';
@@ -193,6 +214,10 @@ function start(days, published) {
       const point = series.find((p) => p.day.date === selectedDate) ?? series.at(-1);
       const { day, results } = point;
       rows = [...results];
+      const model = comparison(days, day, id, runners, $('plan').value);
+      $('economics').hidden = !model;
+      $('cost-table').innerHTML = model;
+      $('scope').textContent = title + ' · ' + dateLabel(day.date) + ' UTC';
       date = day.date;
       $('day').replaceChildren(
         ...series
@@ -212,7 +237,7 @@ function start(days, published) {
         : '#methodology';
       $('source').textContent = day.run ? 'Workflow run ↗' : 'How we measure →';
     }
-    rows.sort((a, b) => a.value - b.value);
+    rows.sort((a, b) => (a.value ?? Infinity) - (b.value ?? Infinity));
     $('meta').textContent =
       `Linux x64 · 4 vCPU · ${external ? 'External snapshot · 3' : '5'} runs per runner · ${dateLabel(date)} UTC`;
     chart(rows, metric);
@@ -220,8 +245,14 @@ function start(days, published) {
     const url = new URL(location.href);
     url.search = new URLSearchParams({ category, workload: id, metric });
     if (!external && date !== latest.date) url.searchParams.set('date', date);
+    if ($('plan').value === 'paid') url.searchParams.set('plan', 'paid');
     history.replaceState(null, '', url);
   }
+  document.querySelector('a[href="#pricing"]').onclick = () => {
+    $('pricing').open = true;
+  };
+  if (location.hash === '#pricing') $('pricing').open = true;
+  $('plan').onchange = render;
   $('metric').onchange = render;
   $('day').onchange = () => {
     selectedDate = $('day').value;
@@ -236,7 +267,8 @@ function start(days, published) {
     $('benchmark').scrollIntoView();
   };
   const measured = available.filter((s) => descriptions[s[2]]);
-  const matrixLabel = (s) => (s[2].startsWith('app-') ? s[3].split(' · ')[1] : s[1]);
+  const matrixLabel = (s) =>
+    s[2] === 'python-upstream' ? 'Python suites' : s[2].startsWith('app-') ? s[3].split(' · ')[1] : s[1];
 
   $('matrix').innerHTML = `<table><thead><tr><th>Runner / Linux x64</th>${measured
     .map((s) => `<th>${matrixLabel(s)}</th>`)
