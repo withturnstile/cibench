@@ -1,88 +1,79 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CI Bench — CI runner benchmarks by test type</title>
-    <link rel="icon" href="./src/servers.svg" />
-    <meta
-      name="description"
-      content="Compare GitHub Actions, Depot and Blacksmith by unit, integration and browser test speed. Inspect queue time, setup and individual runs."
-    />
-    <link rel="stylesheet" href="./src/bench.css" />
-    <script type="module" src="./src/bench.mjs"></script>
-  </head>
-  <body>
-    <header>
-      <div class="wrap">
-        <a class="brand" href="./"
-          ><svg viewBox="0 0 32 32" width="33" aria-hidden="true">
-            <rect width="32" height="32" rx="8" fill="#174e38" />
-            <path d="M8 23v-7m8 7V11m8 12V6" stroke="#d2f59d" stroke-width="4" />
-          </svg>
-          CI Bench</a
-        >
-        <nav>
-          <a href="#benchmark">Benchmarks</a><a href="#runners">Runners</a
-          ><a href="#methodology">Methodology</a><a href="#data">Open data</a>
-        </nav>
-        <a class="cta" href="#contribute"><span aria-hidden="true">＋</span> Add a runner</a>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An open benchmark for CI runners and sandboxes, by test workload.">
+  <title>CI Bench — Compare CI runners by workload</title>
+  <link rel="icon" href="./src/mark.svg">
+  <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/bench.css">
+  <script type="module" src="./src/bench.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#benchmark">Skip to benchmark</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="./" class="brand" aria-label="CI Bench home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>CI Bench</a>
+      <nav aria-label="Main navigation">
+        <a class="active" href="#benchmark">Benchmark</a><a href="#runners">Runners</a><a href="#methodology">Methodology</a><a href="#data">Open data</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> OPEN CI RUNNER BENCHMARK</p>
+          <h1>Which runner fits<br class="desktop-break"> your tests?</h1>
+          <p class="intro">Compare CI runners and sandboxes by workload. See how long you spend waiting for a runner, setting up the environment, and running the tests.</p>
+        </div>
+        <aside class="hero-card" aria-labelledby="phases-title">
+          <div class="hero-card-top"><span class="eyebrow" id="phases-title">ANATOMY OF A TEST RUN</span><span class="diagram-icon" aria-hidden="true">⤢</span></div>
+          <div class="phase-diagram" aria-hidden="true"><span class="queue"></span><span class="setup"></span><span class="tests"></span></div>
+          <div class="phase-labels" aria-hidden="true"><span>Queue</span><span>Setup</span><span>Tests</span></div>
+          <p>Different tests favor different runners. The best fit depends on what you run and what needs to be set up first.</p>
+        </aside>
       </div>
-    </header>
-    <main class="wrap">
-      <section class="hero">
-        <div class="eyebrow"><i></i> Open-source benchmark</div>
-        <h1>CI runner benchmarks<span>.</span></h1>
-        <p>
-          Compare runner speeds by test type. See how much time each runner spends in the queue, setting up,
-          and running your tests.
-        </p>
-        <img src="./src/servers.svg" alt="" />
-      </section>
-      <section id="benchmark" aria-label="Benchmark explorer">
-        <div class="tools">
-          <div id="categories" role="group" aria-label="Test type"></div>
-          <div class="actions">
-            <button id="copy" aria-label="Copy comparison link" title="Copy comparison link">
-              <span>Copy link</span>
-            </button>
-            <button id="download" aria-label="Download CSV" title="Download comparison as CSV">
-              <span>CSV</span>
-            </button>
+    </section>
+    <section class="wrap benchmark" id="benchmark" aria-labelledby="bench-title">
+      <div class="section-head">
+        <div><p class="eyebrow">BENCHMARK EXPLORER</p><h2 id="bench-title">Compare by test type</h2></div>
+        <a class="secondary" href="#contribute">Add a runner</a>
+      </div>
+      <div class="categories" id="categories" role="group" aria-label="Test type"></div>
+      <div class="panel">
+        <div class="toolbar">
+          <div class="filters">
+            <label>Workload<select id="workload"></select></label>
+            <label id="rank">Rank by<select id="metric">
+              <option value="total">Total time</option>
+              <option value="tests">Test execution</option>
+              <option value="setup">Setup time</option>
+              <option value="queue">Queue time</option>
+            </select></label>
           </div>
+          <button class="secondary" id="copy">Copy link</button>
         </div>
-        <div class="panel">
-          <div class="heading">
-            <div>
-              <h2 id="title">Loading benchmarks…</h2>
-              <div id="meta"></div>
-            </div>
-            <label id="rank"
-              >Rank by
-              <select id="metric">
-                <option value="total">Total time</option>
-                <option value="tests">Test execution</option>
-                <option value="setup">Setup time</option>
-                <option value="queue">Queue time</option>
-              </select></label
-            >
-          </div>
-          <div id="chart"></div>
-          <div class="barfoot">
-            <div id="legend"></div>
-            <a id="source" href="#methodology"></a>
-          </div>
+        <div class="chart-head">
+          <div><h3 id="title">Loading benchmarks…</h3><p id="meta"></p></div>
+          <div class="legend" id="legend"></div>
         </div>
-        <div id="summary"></div>
-        <div id="status" role="status"></div>
-      </section>
-      <section class="block" id="runners">
+        <div id="chart"></div>
+        <div class="panel-footer">
+          <span><span id="summary"></span> <a id="source" href="#methodology"></a></span>
+          <button class="text-button" id="download">Download comparison CSV ↓</button>
+        </div>
+        <div id="status" role="status" class="sr-only"></div>
+      </div>
+    </section>
+      <section class="wrap profiles" id="runners">
         <div class="eyebrow">Runner profiles</div>
         <h2>Runners by test type</h2>
         <p>Median time from job creation to test completion. Select a time to inspect the individual runs.</p>
-        <div id="matrix"></div>
+        <div id="matrix" class="panel table-shell"></div>
       </section>
-      <section class="block split" id="methodology">
+      <section class="wrap reading" id="methodology">
         <div>
           <div class="eyebrow">Methodology</div>
           <h2>How we measure</h2>
@@ -144,12 +135,12 @@
           </details>
         </div>
       </section>
-      <section class="block split" id="contribute">
+      <section class="wrap reading" id="contribute">
         <div>
           <div class="eyebrow">Contribute</div>
           <h2>Add a runner</h2>
           <p>Suggest a provider or submit measurements for review.</p>
-          <a class="cta" href="https://github.com/withturnstile/cibench/issues/new?template=runner.yml"
+          <a class="secondary data-link" href="https://github.com/withturnstile/cibench/issues/new?template=runner.yml"
             >Suggest a runner ↗</a
           >
         </div>
@@ -181,7 +172,7 @@
           </li>
         </ol>
       </section>
-      <section class="block split" id="data">
+      <section class="wrap reading" id="data">
         <div>
           <div class="eyebrow">Open data</div>
           <h2>Verify the results</h2>
@@ -193,9 +184,7 @@
           ><a href="https://github.com/withturnstile/cibench">Source and reproduction guide ↗</a>
         </div>
       </section>
-    </main>
-    <footer class="wrap">
-      CI Bench &nbsp; / &nbsp; Maintained by Turnstile <a href="#">Back to top ↑</a>
-    </footer>
-  </body>
+  </main>
+  <footer class="wrap footer"><span><strong>CI Bench</strong> <span class="footer-separator">/</span> Maintained by Turnstile</span><span class="footer-links"><a href="#methodology">Methodology &amp; disclosure ↗</a><a href="https://github.com/withturnstile/cibench">Source on GitHub ↗</a></span></footer>
+</body>
 </html>

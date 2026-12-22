@@ -1,27 +1,6 @@
 import { phases, summarize } from './results.mjs';
 
 const $ = (id) => document.getElementById(id);
-const icons = {
-  unit: 'M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5',
-  integration: 'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
-  e2e: 'M2 4h20v16H2zM2 9h20M6 6.5h.1M9 6.5h.1M9 14l2 2 4-4',
-  container: 'M2 7l10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5',
-  copy: 'M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',
-  download: 'M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6',
-  arrow: 'M9 6l6 6-6 6',
-  clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
-};
-const icon = (key) => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[key]}"/></svg>`;
-const logos = {
-  github:
-    '<path d="M12 .4a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.3 1.8 1.3 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6A4.7 4.7 0 0 1 5.6 8c-.1-.3-.6-1.6.1-3.4 0 0 1-.3 3.3 1.3a11.4 11.4 0 0 1 6 0c2.3-1.6 3.3-1.3 3.3-1.3.7 1.8.2 3.1.1 3.4a4.7 4.7 0 0 1 1.3 3.6c0 4.7-2.8 5.7-5.5 6 .5.4.8 1.1.8 2.2v3.4c0 .3.2.7.8.6A12 12 0 0 0 12 .4"/>',
-  blacksmith:
-    '<rect width="24" height="24" rx="5"/><path fill="#ff9846" d="M3 8h10V6h8v5l-5 2v3l3 2H8l3-2v-3Q5 13 3 8Z"/>',
-  depot:
-    '<path fill="#7750da" d="m1 6 11-6 11 6v12l-11 6-11-6z"/><path fill="white" d="m6 7 6-3 7 4v8l-7 4-6-3v-5l4 2v2l2 1 4-2V10l-4-2-3 1Z"/>',
-  turnstile: '<path fill="#588150" d="M10 0h4v9l8-5 2 4-8 4 8 4-2 4-8-5v9h-4v-9l-8 5-2-4 8-4-8-4 2-4 8 5Z"/>',
-};
-const logo = (id) => `<svg class="logo" aria-hidden="true" viewBox="0 0 24 24">${logos[id]}</svg>`;
 const suites = [
   ['unit', 'Unit tests', 'project-domain-unit', 'Node.js · Project validation'],
   ['integration', 'Integration tests', 'project-api-integration', 'PostgreSQL · API integration'],
@@ -71,17 +50,16 @@ function chart(rows, metric) {
         const relative =
           runner.id === 'github' ? 'Baseline' : `${change > 0 ? '+' : ''}${change.toFixed(1)}%`;
         return `<details data-runner="${runner.id}"><summary class="grid">
-        <span class="name"><small>${rank}</small>${logo(runner.id)}${runner.name}</span>
-        <span class="track">${keys.map((k) => `<span class="${k}" style="width:${(middle[k] / max) * 100}%" title="${labels[k]} · ${time(middle[k])}"><span class="sr">${labels[k]} ${time(middle[k])}</span></span>`).join('')}</span>
-        <b>${time(value)}</b><span class="relative"><span class="sr">Compared to GitHub Actions </span><span class="${change < 0 ? 'less' : change > 0 ? 'more' : ''}">${relative}</span></span>${icon('arrow')}
+        <span class="name"><span class="rank">${String(rank).padStart(2,'0')}</span>${runner.name}<span class="runner-profile">${runner.profile}</span></span>
+        <span class="track">${keys.map((k) => `<span class="${k}" style="width:${(middle[k] / max) * 100}%" title="${labels[k]} · ${time(middle[k])}"><span class="sr-only">${labels[k]} ${time(middle[k])}</span></span>`).join('')}</span>
+        <b class="metric-value">${time(value)}</b><span class="relative"><span class="sr-only">Compared to GitHub Actions </span><span class="${change < 0 ? 'less' : change > 0 ? 'more' : ''}">${relative}</span></span><span class="arrow" aria-hidden="true">›</span>
       </summary>${detail(row)}</details>`;
       })
       .join('');
   $('legend').innerHTML =
     keys.map((k) => `<span><i class="${k}"></i>${labels[k]}</span>`).join('') +
     '<span>Lower is better</span>';
-  $('summary').innerHTML =
-    icon('clock') +
+  $('summary').textContent =
     (rows[0].attempts
       ? 'Estimates from job logs · Expand a runner to inspect all five attempts.'
       : 'Command times from RunnersBench · Queue and provisioning excluded.');
@@ -128,7 +106,7 @@ function download(rows, metric) {
 }
 
 function start(records, published) {
-  const runners = published.runners.filter((r) => Object.hasOwn(logos, r.id));
+  const runners = published.runners.filter((r) => ['github', 'blacksmith', 'depot'].includes(r.id));
   runners.find((r) => r.id === 'github').name = 'GitHub Actions';
   const attempts = (s) => records.filter((r) => r.workload === s[2]);
   for (const runner of runners) {
@@ -138,7 +116,8 @@ function start(records, published) {
   const categories = suites.slice(0, 4);
   for (const s of categories) {
     const button = document.createElement('button');
-    button.innerHTML = icon(s[0]) + s[1];
+    button.className = 'category';
+    button.textContent = s[1];
     button.onclick = () => {
       suite = s;
       render();
@@ -152,18 +131,14 @@ function start(records, published) {
     );
     const options = suites.filter((s) => s[0] === category);
     $('title').textContent = title;
-    if (options.length > 1) {
-      const select = document.createElement('select');
-      select.setAttribute('aria-label', 'Workload');
-      select.append(...options.map((s) => new Option(s[3], s[2])));
-      select.value = id;
-      select.onchange = () => {
-        suite = options[select.selectedIndex];
-        render();
-        $('title').firstChild.focus();
-      };
-      $('title').replaceChildren(select);
-    }
+    const select = $('workload');
+    select.replaceChildren(...options.map((s) => new Option(s[3], s[2])));
+    select.value = id;
+    select.disabled = options.length === 1;
+    select.onchange = () => {
+      suite = options[select.selectedIndex];
+      render();
+    };
     const external = published.categories.flatMap((c) => c.workloads).find((w) => w.id === id);
     if (external) $('metric').value = 'total';
     const metric = $('metric').value;
@@ -192,7 +167,7 @@ function start(records, published) {
     .join('')}</tr></thead><tbody>
     ${runners
       .map(
-        (r) => `<tr><th><span class="name">${logo(r.id)}${r.name}</span><code>${r.label}</code></th>
+        (r) => `<tr><th><span class="name">${r.name}</span><code>${r.label}</code></th>
     ${categories
       .slice(0, 3)
       .map(
@@ -202,7 +177,7 @@ function start(records, published) {
       .join('')}</tr>`,
       )
       .join('')}
-    <tr><th><span class="name">${logo('turnstile')}Turnstile</span></th><td colspan="3">Coming soon</td></tr></tbody></table>`;
+    <tr><th><span class="name">Turnstile</span></th><td colspan="3">Coming soon</td></tr></tbody></table>`;
   $('matrix').onclick = (event) => {
     const button = event.target.closest('button');
     if (!button) return;
@@ -217,14 +192,18 @@ function start(records, published) {
   render();
 }
 
-for (const key of ['copy', 'download']) $(key).insertAdjacentHTML('afterbegin', icon(key));
+
 $('copy').onclick = async () => {
   const url = new URL(location.href);
   url.hash = 'benchmark';
   try {
     await navigator.clipboard.writeText(url.href);
     $('status').textContent = 'Comparison link copied';
-    setTimeout(() => ($('status').textContent = ''), 2200);
+    $('copy').textContent = 'Copied ✓';
+    setTimeout(() => {
+      $('status').textContent = '';
+      $('copy').textContent = 'Copy link';
+    }, 2200);
   } catch {
     prompt('Copy comparison link', url.href);
   }
