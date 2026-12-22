@@ -87,3 +87,18 @@ test('failures affect pass rate and cost, never successful timings', () => {
   assert.equal(repeated.passRate, 0.5);
   assert.equal(repeated.perPass, 0.024);
 });
+
+test('the 90-job seed has complete billing inputs and identifiable suite runs', () => {
+  const days = JSON.parse(readFileSync(new URL('../data/history.json', import.meta.url)));
+  const day = days.find(d => d.run === '51136994727');
+  assert.equal(new Set(day.rows.map(job => job.job)).size, 90);
+  const suites = new Set(day.rows.map(job => job.workload));
+  assert.equal(suites.size, 6);
+  for (const suite of suites) {
+    for (const runner of runners) {
+      const result = outcomes([day], suite, runner, 'paid');
+      assert.equal(result.jobs.length, 5);
+      assert.ok(result.perPass > 0);
+    }
+  }
+});
